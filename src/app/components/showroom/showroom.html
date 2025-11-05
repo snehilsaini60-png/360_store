@@ -1,0 +1,115 @@
+<div id="viewer-container" class="viewer-root"></div>
+
+<div id="hoverCircle"></div>
+<div id="popup">
+  <div class="popup-backdrop"></div>
+  <div class="popup-modal" role="dialog" aria-modal="true">
+    <div class="text-end p-2">
+      <button class="close close-btn-part" aria-label="Close popup"> <svg style="margin-left: -8px;"
+          xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg"
+          viewBox="0 0 16 16">
+          <path
+            d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+        </svg>
+      </button>
+    </div>
+
+
+
+    <div class="popup-body">
+      <div class="main-part main-part2">
+        <div class="container-fluid">
+          <div class="categori-part">
+            <div class="row">
+              <div class="col-lg-3 content-menu-sidebar">
+                <h2 class="d-inline-block me-3 align-middle">Categories</h2>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" id="toggleButton"
+                  class="bi bi-three-dots dots-part align-middle d-lg-inline-block d-none" viewBox="0 0 16 16">
+                  <path
+                    d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3" />
+                </svg>
+              </div>
+              <div class="col">
+                <ul class="tabs mb-0">
+                  @for (category of categories(); track category.id) {
+                    <li class="tab-link" 
+                        [class.current]="currentCategoryId() === category.id" 
+                        [attr.data-tab]="category.id">
+                      {{ category.name }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="row  collecton-part">
+            <!-- <div>
+              <i class="bi bi-x-lg cancle-part"></i>
+            </div> -->
+
+            <div class="col-xxl-3 col-xl-3 col-lg-3 hide-sidebar">
+              <ul class="all-menu-itme d-none d-lg-block">
+                <li>Accessories</li>
+                <li>Bomber Jacket</li>
+                <li>Buttons</li>
+                <li>Coat</li>
+                <li>Jackets</li>
+                <li>Lining</li>
+                <li>Over Coat</li>
+                <li>Celebrations</li>
+                <li>Shirts</li>
+                <li>Style Tips</li>
+                <li>Suits</li>
+                <li>Ties</li>
+                <li>Trouser</li>
+                <li>Vest</li>
+              </ul>
+              <!-- Dropdown visible only on smaller screens -->
+              <select class="menu-dropdown d-lg-none" id="categorySelect">
+                <option selected disabled>Select a category</option>
+                <option>Accessories</option>
+                <option>Bomber Jacket</option>
+                <option>Buttons</option>
+                <option>Coat</option>
+                <option>Jackets</option>
+                <option>Lining</option>
+                <option>Over Coat</option>
+                <option>Celebrations</option>
+                <option>Shirts</option>
+                <option>Style Tips</option>
+                <option>Suits</option>
+                <option>Ties</option>
+                <option>Trouser</option>
+                <option>Vest</option>
+              </select>
+            </div>
+            <div class="col-xxl-9 col-xl-9 col-lg-9 content-sidebar">
+
+              @for (category of categories(); track category.id) {
+                <div [id]="category.id" class="tab-content" [class.current]="currentCategoryId() === category.id">
+                  <div class="row g-4">
+                    @for (product of category.products; track product.id) {
+                      <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6" (click)="openProductDialog(product)" style="cursor: pointer;">
+                        <div class="image-part">
+                          <img [src]="product.image" [alt]="product.name" />
+                        </div>
+                        <p class="title-name">{{ product.code }}</p>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (showDialog()) {
+  <app-detail-dialog 
+    [product]="productData()" 
+    (close)="closeProductDialog()"
+  />
+}

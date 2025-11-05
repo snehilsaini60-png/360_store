@@ -1,1 +1,420 @@
-/* You can add global styles to this file, and also import other style files */
+.shirt-label {
+  display: inline-block;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #ff8a00 0%, #ff2a68 100%) !important;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 24px;
+  box-shadow:
+    0 8px 20px rgba(255, 42, 104, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  user-select: none;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
+  z-index: 1;
+}
+
+.shirt-label:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow:
+    0 14px 30px rgba(255, 42, 104, 0.22),
+    0 6px 12px rgba(0, 0, 0, 0.5);
+}
+body {
+  font-family: "Georgia";
+  margin: 0px;
+  padding: 0px;
+}
+.main-part {
+  background-color: #f0e6de;
+  max-width: 2100px;
+  margin: 0px auto;
+  padding: 8px;
+  border-radius: 6px;
+}
+.login-image img {
+  width: 100%;
+}
+.login-form {
+  flex: 1;
+  padding: 117px 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-form h2 {
+  color: #454545;
+  font-size: 44px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 40px;
+  font-style: italic;
+  font-family: "Georgia";
+}
+
+.login-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-form input {
+  padding: 12px 20px;
+  font-size: 15px;
+  border: 1px solid #454545;
+  border-radius: 50px;
+  outline: none;
+  transition: border 0.3s ease;
+  font-style: italic;
+}
+
+.login-form input:focus {
+  border-color: #555;
+}
+
+.login-form button {
+  background-color: #454545;
+  color: #fff;
+  border: none;
+  font-style: italic;
+  padding: 10px 0px;
+  font-size: 22px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  font-family: "Georgia";
+  font-style: italic;
+  margin-top: 36px;
+}
+
+.login-form button:hover {
+  background-color: #222;
+}
+form input,
+form button {
+  box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.main-part2 {
+  background-color: #eeeae7e5 !important;
+}
+.active-class .content-menu-sidebar {
+  width: auto !important;
+}
+.active-class .categori-part h2,
+.active-class .hide-sidebar {
+  display: none !important;
+}
+.active-class .content-sidebar {
+  width: 100%;
+}
+.categori-part h2 {
+  font-family: "Georgia";
+  font-weight: 700;
+  font-style: italic;
+  margin: 0px;
+}
+.dots-part {
+  font-size: 28px;
+  cursor: pointer;
+}
+.all-menu-itme {
+  padding: 0px;
+  margin: 0px;
+}
+.all-menu-itme li {
+  padding: 0px;
+  list-style: none;
+  font-size: 18px;
+  font-weight: 400;
+  font-style: italic;
+  padding: 8px 8px;
+}
+
+.all-menu-itme li:hover {
+  background-color: #222;
+  color: #fff;
+  border-radius: 6px;
+}
+
+ul.tabs {
+  margin: 0px;
+  padding: 0px;
+  list-style: none;
+}
+ul.tabs li {
+  background: none;
+  color: #454545;
+  display: inline-block;
+  padding: 10px 30px;
+  cursor: pointer;
+  font-family: "Georgia";
+  font-weight: 700;
+  font-style: italic;
+}
+
+ul.tabs li.current {
+  background: #fff;
+  color: #454545;
+  font-family: "Georgia";
+  font-weight: 700;
+  font-style: italic;
+}
+
+.tab-content {
+  display: none;
+  background: #fff;
+  padding: 15px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+.tab-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tab-content::-webkit-scrollbar-track {
+  background: #454545;
+  border-radius: 10px;
+}
+
+.tab-content::-webkit-scrollbar-thumb {
+  background: #e5e5e5;
+  border-radius: 10px;
+}
+
+.tab-content.current {
+  display: inherit;
+}
+.image-part {
+  text-align: center;
+}
+.image-part img {
+  max-width: 110px;
+  margin-top: 28px;
+}
+.title-name {
+  margin: 0px;
+  background: #e5e5e5;
+  border-radius: 6px;
+  text-align: center;
+  padding: 1px 0px;
+  margin-top: 14px;
+  font-style: italic;
+}
+.collecton-part {
+  position: relative;
+}
+.cancle-part {
+  position: absolute;
+  right: 0;
+  background: #454545;
+  border-radius: 50px;
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 18px;
+  border: 3px solid #fff;
+  top: -48px;
+}
+.cancle-part2 {
+  background: #454545;
+  border-radius: 50px;
+  color: #fff;
+  padding: 7px 9px;
+  font-size: 18px;
+  border: 3px solid #fff;
+}
+.cancle-section {
+  text-align: end;
+  margin-top: 6px;
+}
+.product-modal {
+  position: relative;
+  width: 90%;
+  max-width: 950px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  padding: 25px;
+}
+
+/* Close button */
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #222;
+}
+
+/* Left section */
+.image-section {
+  flex: 1 1 60%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-image-box {
+  position: relative;
+  background: #fff;
+  border-radius: 10px;
+  padding: 15px;
+  width: 100%;
+  text-align: center;
+  height: 350px;
+}
+
+.main-image-box img {
+  max-width: 280px;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  color: #333;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.arrow:hover {
+  color: #007bff;
+}
+
+.arrow.left {
+  left: 15px;
+}
+
+.arrow.right {
+  right: 15px;
+}
+
+.icons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: -14px;
+  font-size: 20px;
+  color: #333;
+  cursor: pointer;
+}
+
+.icons i:hover {
+  color: #007bff;
+}
+
+/* Thumbnails */
+.thumbs {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.thumbs img {
+  width: 94px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: 0.3s;
+  background: #fff;
+  padding: 8px;
+}
+
+.thumbs img.active,
+.thumbs img:hover {
+  border-color: #333;
+}
+
+/* Dropdown (hidden by default on desktop) */
+.menu-dropdown {
+  width: 100%;
+  max-width: 140px;
+  padding: 8px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  position: absolute;
+  right: 12px;
+  top: -93px;
+}
+
+.close-btn-part {
+  background: #454545;
+  border-radius: 50px;
+  color: #fff;
+  padding: 9px 23px;
+  font-size: 18px;
+  border: 3px solid #fff;
+  width: 50px;
+}
+@media (max-width: 1199px) {
+  .login-form {
+    padding: 75px 10px;
+  }
+  .main-part {
+    max-width: 970px;
+  }
+  .categori-part h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 992px) {
+  .login-image {
+    display: none;
+  }
+  .main-part {
+    max-width: 500px;
+  }
+  .cancle-section {
+    margin-bottom: 14px;
+  }
+  .active-class .categori-part h2,
+  .active-class .hide-sidebar {
+    display: block !important;
+  }
+  .categori-part h2 {
+    margin: 16px 0px;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-modal {
+    flex-direction: column;
+  }
+
+  .image-section,
+  .info-section {
+    flex: 1 1 100%;
+  }
+
+  .thumbs img {
+    width: 60px;
+    height: 60px;
+  }
+  .login-form h2 {
+    font-size: 38px;
+    margin-bottom: 30px;
+  }
+  .login-form button {
+    font-size: 20px;
+    margin-top: 16px;
+  }
+}

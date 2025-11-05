@@ -1,0 +1,59 @@
+<div class="dialog-overlay" (click)="closeDialog()">
+  <section (click)="$event.stopPropagation()">
+    <div class="main-part main-part2">
+      <div class="cancle-section">
+         <button  (click)="closeDialog()" class="close close-btn-part cancle-part2" aria-label="Close popup"> <svg style="margin-left: -8px;"
+          xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg"
+          viewBox="0 0 16 16">
+          <path
+            d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+        </svg>
+      </button>
+      </div>
+      <div class="container">
+        <div class="row">
+          <div class="col-xxl-8 col-xl-8 col-lg-9">
+            <div class="image-section">
+              <div class="main-image-box">
+                <i class="bi bi-chevron-left arrow left" (click)="previousImage()"></i>
+                <img
+                  [src]="currentImage"
+                  alt="Product"
+                />
+                <i class="bi bi-chevron-right arrow right" (click)="nextImage()"></i>
+                <div class="icons">
+                  <i class="bi bi-heart"></i>
+                  <i class="bi bi-share"></i>
+                </div>
+              </div>
+              <div class="thumbs">
+                @for (image of images; track $index) {
+                  <img
+                    [src]="image"
+                    [class.active]="currentIndex === $index"
+                    [alt]="'thumb' + ($index + 1)"
+                    (click)="selectImage($index)"
+                  />
+                }
+              </div>
+            </div>
+          </div>
+          <div class="col-xxl-4 col-xl-4 col-lg-3">
+            <div class="info-section">
+              <h2>{{ productCode }}</h2>
+              <p><span class="bold">Product Code :</span> {{ productId }}</p>
+              <p>
+                <span class="bold">Description :</span><br>
+                {{ description }}
+              </p>
+              <p>
+                <span class="bold">Content :</span><br>
+                {{ content }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
