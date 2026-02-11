@@ -1,6 +1,14 @@
+
+
 import { Routes } from '@angular/router';
 import { Showroom } from './components/showroom/showroom';
+import { LoginComponent } from './components/login/login';
+import { authGuard } from './guards/auth.guard';
+import { Customization } from './components/customization/customization';
 
 export const routes: Routes = [
-	{ path: '', component: Showroom }
+  { path: '', component: Showroom, canActivate: [authGuard] },
+  { path: 'customization/:type', component: Customization, canActivate: [authGuard] },
+  { path: 'customization', component: Customization, canActivate: [authGuard] },
+  { path: 'login', component: LoginComponent }
 ];

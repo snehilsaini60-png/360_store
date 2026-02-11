@@ -1,0 +1,1436 @@
+import { Component, AfterViewInit, OnDestroy, inject, signal } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonModule, KeyValuePipe, Location } from '@angular/common';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { environment } from '../../../environments/environment';
+import { GarmentService } from '../../services/garment.service';
+import { GarmentData, Fabric, Style } from '../../models/garment.model';
+
+@Component({
+  selector: 'app-customization',
+  templateUrl: './customization.html',
+  styleUrls: ['./customization.scss'],
+  imports: [KeyValuePipe, CommonModule]
+})
+export class Customization implements AfterViewInit, OnDestroy {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly garmentService = inject(GarmentService);
+  protected customizationType = signal<string>('shirt');
+  protected garmentData = signal<GarmentData | null>(null);
+  protected solidFabrics = signal<Fabric[]>([]);
+  protected patternFabrics = signal<Fabric[]>([]);
+  protected styles = signal<{ [key: string]: Style[] }>({});
+  protected selectedFabric = signal<Fabric | null>(null);
+  protected uvTilingX = signal<number>(10);
+  protected uvTilingY = signal<number>(10);
+  protected showTilingControls = signal<boolean>(false);
+  protected activeTab = signal<'fabric' | 'style' | 'contrast' | 'measurements'>('fabric');
+  protected selectedStyles = signal<{ [key: string]: Style }>({});
+  protected meshPickerActive = signal<boolean>(false);
+  protected cuffVisible = signal<boolean>(true);
+  protected sleeveIsShort = signal<boolean>(false);
+  protected activeCategory = signal<string | null>(null);
+  protected selectedSubFabricId = signal<number | null>(null);
+  protected fabricMenuOpen = signal<boolean>(true);
+  protected styleMenuOpen = signal<boolean>(false);
+  protected contrastMenuOpen = signal<boolean>(false);
+  protected meshListVisible = signal<boolean>(false);
+  private styleMeshes: { [slotKey: string]: THREE.Group } = {};
+  private raycaster = new THREE.Raycaster();
+  private mouse = new THREE.Vector2();
+  private scene!: THREE.Scene;
+  private camera!: THREE.PerspectiveCamera;
+  private renderer!: THREE.WebGLRenderer;
+  private controls!: OrbitControls;
+  private model!: THREE.Group;
+  private animationId: number = 0;
+  private mixer?: THREE.AnimationMixer;
+  private clock = new THREE.Clock();
+  private imgBase = environment.panoramaImageBasePath;
+  private readonly cameraRadius = 1.5; // Reduced from 2.2 to bring camera closer
+  private readonly cameraHeight = .2;
+  private readonly cameraMinDistance = 0.8; // Reduced from 1.1 to allow closer zoom
+  private readonly cameraMaxDistance = 2.5; // Increased from 1.8 for more flexibility
+  private readonly cameraMinPolarAngle = Math.PI / 8;
+  private readonly cameraMaxPolarAngle = Math.PI / 2;
+  private readonly frontViewAngle = 0;
+  private readonly backViewAngle = Math.PI;
+  private cameraTransition?: {
+    startAngle: number;
+    deltaAngle: number;
+    duration: number;
+    startTime: number;
+    radius: number;
+    startHeight: number;
+  };
+
+  // For displaying details and UI control
+  meshesInfo: any[] = [];
+  blendShapes: { meshName: string; shapeName: string; index: number; value: number }[] = [];
+  isLoading: boolean = true;
+  protected isFabricLoading = signal<boolean>(false);
+
+  protected goBackToShowroom(): void {
+    sessionStorage.removeItem('fromCustomization');
+    this.router.navigate(['/'], {
+      queryParams: { hotspot: 'Hotspot01' }
+    });
+  }
+
+  protected toggleMeshList(): void {
+    this.meshListVisible.update(visible => !visible);
+  }
+
+  switchTab(tab: 'fabric' | 'style' | 'contrast' | 'measurements'): void {
+    this.activeTab.set(tab);
+    // clear active category/sub-selection when switching main tab
+    this.activeCategory.set(null);
+    this.selectedSubFabricId.set(null);
+  }
+
+  // Open a top-level category and show its subcategory list in the sidebar
+  protected openCategory(category: string): void {
+    this.activeCategory.set(category);
+    // If opening any fabric-related category, make sure the main tab is set to fabric
+    if (category === 'fabric' || category === 'solid' || category === 'pattern') {
+      this.activeTab.set('fabric');
+      // ensure the sidebar menu is open when opening category
+      this.fabricMenuOpen.set(true);
+    } else {
+      // If it's a style category, set the tab to style and open style menu
+      this.activeTab.set('style');
+      this.styleMenuOpen.set(true);
+      this.fabricMenuOpen.set(false);
+    }
+  }
+
+  // Toggle the Fabric sidebar menu open/closed (adds/removes `show` class)
+  protected toggleFabricMenu(): void {
+    this.fabricMenuOpen.set(!this.fabricMenuOpen());
+    // If toggling fabric menu open, close style menu
+    if (this.fabricMenuOpen()) {
+      this.styleMenuOpen.set(false);
+      this.activeTab.set('fabric');
+    }
+  }
+
+  protected toggleStyleMenu(): void {
+    this.styleMenuOpen.set(!this.styleMenuOpen());
+    // ensure other menus are closed when toggling
+    if (this.styleMenuOpen()) {
+      this.fabricMenuOpen.set(false);
+      this.contrastMenuOpen.set(false);
+      this.activeTab.set('style');
+    }
+  }
+
+  protected toggleContrastMenu(): void {
+    this.contrastMenuOpen.set(!this.contrastMenuOpen());
+    if (this.contrastMenuOpen()) {
+      this.fabricMenuOpen.set(false);
+      this.styleMenuOpen.set(false);
+      this.activeTab.set('contrast');
+    }
+  }
+
+  // Select a fabric from the sidebar subcategory list and show its products
+  protected selectFabricSub(fabric: Fabric): void {
+    if (!fabric) return;
+    this.selectedSubFabricId.set(fabric.id as any || null);
+    // Also set as currently selected fabric for compatibility with existing logic
+    this.selectedFabric.set(fabric);
+    // Show the product listing area (ensure main content is visible)
+    this.activeTab.set('fabric');
+  }
+
+  toggleMeshPicker(): void {
+    this.meshPickerActive.set(!this.meshPickerActive());
+  }
+
+
+  ngAfterViewInit(): void {
+    // Save flag that we're on customization page
+    sessionStorage.setItem('fromCustomization', 'true');
+
+    // Handle browser back button to go to Hotspot02
+    const handlePopState = () => {
+      if (sessionStorage.getItem('fromCustomization') === 'true') {
+        sessionStorage.removeItem('fromCustomization');
+        this.router.navigate(['/'], {
+          queryParams: { hotspot: 'Hotspot02' }
+        });
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    (this as any)._popstateHandler = handlePopState;
+
+    // Get customization type from route parameter
+    this.route.params.subscribe(params => {
+      const type = params['type'] || 'shirt';
+      this.customizationType.set(type);
+
+      // Fetch garment data from API
+      this.loadGarmentData(type);
+    });
+
+    // Use setTimeout to avoid blocking the UI thread
+    setTimeout(() => {
+      this.initThreeJS();
+    }, 100);
+
+  }
+
+  private loadGarmentData(type: string): void {
+    this.isLoading = true;
+    this.garmentService.getGarmentByType(type).subscribe({
+      next: (response) => {
+
+        if (response.data && response.data.length > 0) {
+          const data = response.data[0];
+          this.garmentData.set(data);
+          this.solidFabrics.set(data.fabrics.solids || []);
+          this.patternFabrics.set(data.fabrics.patterns || []);
+          this.styles.set(data.styles || {});
+          this.initializeDefaultStyles(data.styles || {});
+
+          // Do not auto-select a fabric on initial load — start with no selection
+          this.selectedFabric.set(null);
+
+          // Default the sidebar to show Solid Colors on first load
+          this.activeCategory.set('solid');
+          this.activeTab.set('fabric');
+
+          // Use the original mesh URL directly
+          const meshPath = data.garment_type.mesh_path;
+
+          // Load the 3D model
+          this.loadModel(meshPath);
+        }
+      },
+      error: () => {
+        this.isLoading = false;
+        // Fallback to default model if API fails
+        this.loadModel(`${this.imgBase}images/model-view.glb`);
+      }
+    });
+  }
+
+
+  // Build complete mesh URL from style object
+  private buildCompleteMeshUrl(style: Style): string {
+    let meshUrl = style.mesh_url;
+
+    // If mesh_url is incomplete (just /storage or /storage/), construct the proper path
+    if (!meshUrl || meshUrl === '/storage' || meshUrl === '/storage/' || !meshUrl.includes('.glb')) {
+      // Construct full URL using style key and id
+      // Pattern: https://store360.24livehost.com/storage/meshes/[key]-[id].glb
+      const styleKey = style.key || style.name?.toLowerCase().replace(/\s+/g, '-');
+      meshUrl = `https://store360.24livehost.com/storage/meshes/${styleKey}-${style.id}.glb`;
+    }
+
+    // Return the original URL without proxy conversion
+    return meshUrl;
+  }
+
+  ngOnDestroy(): void {
+    // Clear customization flag
+    sessionStorage.removeItem('fromCustomization');
+    
+    // Remove popstate listener
+    if ((this as any)._popstateHandler) {
+      window.removeEventListener('popstate', (this as any)._popstateHandler);
+    }
+    
+    if (this.animationId) cancelAnimationFrame(this.animationId);
+    if (this.renderer) this.renderer.dispose();
+  }
+
+  private initThreeJS(): void {
+    const container = document.getElementById('model-container');
+    if (!container) return;
+
+    // Scene
+    this.scene = new THREE.Scene();
+    this.scene.background = null; // Transparent background
+
+    // Load environment texture for lighting and reflections only (not visible as background)
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load(
+      `${this.imgBase}images/studio_small_09.jpg`,
+      (texture) => {
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        (texture as any).encoding = THREE.sRGBEncoding;
+        // Only set environment for lighting/reflections, not background
+        this.scene.environment = texture;
+        // Lower environment contribution for accurate solid colors
+        (this.scene as any).environmentIntensity = 0.4;
+      }
+    );
+
+    // Camera
+    this.camera = new THREE.PerspectiveCamera(
+      100, // Reduced FOV from 42 to make model appear larger
+      container.clientWidth / container.clientHeight,
+      0.1,
+      1000
+    );
+    this.camera.position.set(0, 0.3, 1.5); // Moved camera closer and adjusted height
+
+    // Renderer with PBR settings
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: true // Enable alpha channel for transparency
+    });
+    // Clear with alpha to ensure transparency works
+    this.renderer.setClearColor(0x000000, 0); // Clear color with 0 opacity
+    this.renderer.setSize(container.clientWidth, container.clientHeight);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.2;
+    (this.renderer as any).outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(this.renderer.domElement);
+
+    // Controls
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.05;
+    this.controls.minDistance = this.cameraMinDistance;
+    this.controls.maxDistance = this.cameraMaxDistance;
+    this.controls.minPolarAngle = this.cameraMinPolarAngle;
+    this.controls.maxPolarAngle = this.cameraMaxPolarAngle;
+    this.controls.enablePan = false;
+
+    // Add click listener for mesh picking
+    this.renderer.domElement.addEventListener('click', (event) => this.onCanvasClick(event));
+
+    // Studio-style lighting for better visibility
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+    this.scene.add(ambientLight);
+
+    // Key light
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    keyLight.position.set(5, 5, 5);
+    this.scene.add(keyLight);
+
+    // Fill light
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    fillLight.position.set(-5, 3, 2);
+    this.scene.add(fillLight);
+
+    // Back light
+    const backLight = new THREE.DirectionalLight(0xffffff, 0.25);
+    backLight.position.set(0, 3, -5);
+    this.scene.add(backLight);
+
+    window.addEventListener('resize', () => this.onWindowResize());
+  }
+
+  private loadModel(modelPath: string): void {
+    console.log('🔄 Loading model from:', modelPath);
+    const loader = new GLTFLoader();
+
+    loader.load(
+      modelPath,
+      (gltf) => {
+        console.log('✅ Model loaded successfully:', gltf);
+        
+        // Remove old model if exists
+        if (this.model) {
+          this.scene.remove(this.model);
+        }
+
+        this.model = gltf.scene;
+        console.log('📦 Model scene:', this.model);
+
+        // Scale up the model to make it appear larger
+        const box = new THREE.Box3().setFromObject(this.model);
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        console.log('📏 Model dimensions:', { size, maxDim });
+        
+        // Scale model so its largest dimension is about 2 units
+        const scale = maxDim > 0 ? 2.5 / maxDim : 1;
+        this.model.scale.set(scale, scale, scale); // Fixed: use scale for all axes
+        console.log('🔧 Applied scale:', scale);
+
+        // Optimize model materials for better performance
+        this.model.traverse((child: any) => {
+          if (child.isMesh) {
+            // Enable frustum culling
+            child.frustumCulled = true;
+
+            // Ensure materials are visible
+            if (child.material) {
+              child.material.needsUpdate = true;
+              child.material.side = THREE.DoubleSide;
+              // Make sure the mesh is visible
+              child.visible = true;
+            }
+            console.log('🎨 Mesh found:', child.name, 'visible:', child.visible);
+          }
+        });
+
+        this.scene.add(this.model);
+        console.log('➕ Model added to scene, children count:', this.model.children.length);
+
+        // List all mesh names in the loaded GLB
+        const meshNames: string[] = [];
+        const cuffMeshesToCheck = [
+          'Cuffs_2_Button_1_0',
+          'Cuffs_2_Button_2_1',
+          'Cuffs_1_Button_1_0',
+          'Cuffs_1_Button_2_1',
+          'Cuffs_French_Button_1_0',
+          'Cuffs_French_Button_2_1',
+          'Cuffs_Round_1_0',
+          'Cuffs_Round_2_1',
+          'Cuffs_Square_1_0',
+          'Cuffs_Square_2_1',
+          'Cuffs_Angle_1_0',
+          'Cuffs_Angle_2_1',
+          'Cuffs_Round_1_0',
+          'Cuffs_Round_2_1',
+          'Cuffs_French_Round_1_0',
+          'Cuffs_French_Round_2_1',
+          'Cuffs_French_Square_1_0',
+          'Cuffs_French_Square_2_1',
+          'Cuffs_French_Angle_1_0',
+          'Cuffs_French_Angle_2_1',
+        ];
+        const cuffVisibilityStatus: { [key: string]: boolean } = {};
+
+        this.model.traverse((child: any) => {
+          if (child.isMesh && child.name) {
+            meshNames.push(child.name);
+            // Check visibility of cuff meshes
+            if (cuffMeshesToCheck.includes(child.name)) {
+              cuffVisibilityStatus[child.name] = child.visible;
+            }
+          }
+        });
+
+        // Hide any mesh whose name starts with "cuff" (case-insensitive)
+        this.model.traverse((child: any) => {
+          if (child.isMesh && child.name) {
+            const nameLower = child.name.toLowerCase();
+            if (nameLower.startsWith('cuff')) {
+              child.visible = false;
+              // reflect change in cuffVisibilityStatus for logging
+              cuffVisibilityStatus[child.name] = false;
+            }
+          }
+        });
+
+
+
+
+
+
+        meshNames.forEach((name, index) => {
+
+        });
+
+        // Show cuff mesh visibility status
+
+
+        Object.keys(cuffVisibilityStatus).forEach(meshName => {
+          const status = cuffVisibilityStatus[meshName];
+          const icon = status ? '✓ Visible' : '✗ Hidden';
+
+        });
+
+
+
+        // Center the model, set control target, and ensure default zoom
+        this.centerModel();
+        this.setDefaultCameraZoom();
+
+        // Reset UV tiling to default before applying any fabric
+        this.uvTilingX.set(10);
+        this.uvTilingY.set(10);
+
+        // Apply selected fabric if available
+        if (this.selectedFabric()) {
+          this.applyFabric(this.selectedFabric()!);
+        }
+
+        // Reapply any stored style selections now that the model is present
+        this.reapplyStoredStyles();
+
+        // Analyze model in next frame to avoid blocking
+        requestAnimationFrame(() => {
+          this.analyzeModel(this.model);
+          this.isLoading = false;
+        });
+
+        // Start animation if not already running
+        if (!this.animationId) {
+          this.animate();
+        }
+      },
+      undefined,
+      () => {
+        this.isLoading = false;
+      }
+    );
+  }
+
+  private centerModel(): void {
+    // Calculate bounding box
+    const box = new THREE.Box3().setFromObject(this.model);
+    const center = box.getCenter(new THREE.Vector3());
+
+    // Move model so its center is at world origin
+    this.model.position.sub(center);
+
+    // Set controls target to world origin (0, 0, 0)
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
+  }
+
+  private setDefaultCameraZoom(): void {
+    if (!this.camera) return;
+    const clampedDistance = THREE.MathUtils.clamp(
+      this.cameraRadius,
+      this.cameraMinDistance,
+      this.cameraMaxDistance
+    );
+    this.updateCameraPosition(this.frontViewAngle, clampedDistance, this.cameraHeight);
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
+  }
+
+  private analyzeModel(model: THREE.Group): void {
+    let meshCount = 0;
+    const allMeshNames: string[] = [];
+    const allBlendShapeNames: string[] = [];
+
+    model.traverse((child: any) => {
+      if (child.isMesh) {
+        meshCount++;
+        const material = child.material;
+        const shaderType = material.type || 'Unknown';
+        const meshName = child.name || `Mesh_${meshCount}`;
+
+        // Add mesh name to array
+        if (!allMeshNames.includes(meshName)) {
+          allMeshNames.push(meshName);
+        }
+
+        // Store mesh info (limit to avoid memory issues)
+        if (this.meshesInfo.length < 50) {
+          this.meshesInfo.push({
+            name: meshName,
+            shader: shaderType,
+          });
+        }
+
+        // Detect BlendShapes (Morph Targets)
+        if (child.morphTargetInfluences && child.morphTargetDictionary) {
+          const dict = child.morphTargetDictionary;
+          Object.keys(dict).forEach((shapeName) => {
+            this.blendShapes.push({
+              meshName: meshName,
+              shapeName,
+              index: dict[shapeName],
+              value: 0,
+            });
+            // Add to array for debugging output
+            if (!allBlendShapeNames.includes(shapeName)) {
+              allBlendShapeNames.push(shapeName);
+            }
+          });
+        }
+      }
+    });
+    // Build/refresh the mesh list for UI
+    this.rebuildMeshList();
+  }
+
+  // 🔄 Toggle blendshape between 0 and 1
+  toggleBlendShape(meshName: string, index: number, isChecked: boolean): void {
+    if (!this.model) return;
+
+    const value = isChecked ? 1 : 0;
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.name === meshName && child.morphTargetInfluences) {
+        child.morphTargetInfluences[index] = value;
+      }
+    });
+
+    // Update the stored value for UI binding
+    const blendShape = this.blendShapes.find(
+      b => b.meshName === meshName && b.index === index
+    );
+    if (blendShape) {
+      blendShape.value = value;
+    }
+  }
+
+  // Set mesh visibility explicitly (used by UI toggles)
+  protected setMeshVisibility(meshName: string, isVisible: boolean): void {
+    if (!meshName || !this.model) return;
+
+    let found = false;
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.name && child.name === meshName) {
+        child.visible = !!isVisible;
+        found = true;
+      }
+    });
+
+    if (!found) {
+      console.warn(`setMeshVisibility: mesh not found -> ${meshName}`);
+    }
+
+    // Refresh the UI list after change
+    this.rebuildMeshList();
+  }
+
+  // Rebuild `meshesInfo` array from the current model state
+  protected rebuildMeshList(): void {
+    this.meshesInfo = [];
+    if (!this.model) return;
+
+    let idx = 0;
+    this.model.traverse((child: any) => {
+      if (child.isMesh) {
+        idx++;
+        const meshName = child.name || `Mesh_${idx}`;
+        const shaderType = child.material ? (child.material.type || 'Unknown') : 'Unknown';
+        this.meshesInfo.push({ name: meshName, visible: !!child.visible, shader: shaderType });
+      }
+    });
+  }
+
+  private animate(timestamp?: number): void {
+    this.animationId = requestAnimationFrame((ts) => this.animate(ts));
+
+    if (this.controls) {
+      this.controls.update();
+    }
+
+    if (this.mixer) {
+      this.mixer.update(this.clock.getDelta());
+    }
+
+    this.updateCameraTransition(timestamp);
+
+    if (this.renderer && this.scene && this.camera) {
+      this.renderer.render(this.scene, this.camera);
+    }
+  }
+
+  private onWindowResize(): void {
+    const container = document.getElementById('model-container');
+    if (!container) return;
+    // Ensure container has proper dimensions
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height);
+  }
+
+  private onCanvasClick(event: MouseEvent): void {
+    if (!this.meshPickerActive()) return;
+
+    const container = document.getElementById('model-container');
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    this.raycaster.setFromCamera(this.mouse, this.camera);
+    const intersects = this.raycaster.intersectObjects(this.model.children, true);
+
+    if (intersects.length > 0) {
+      const clickedMesh = intersects[0].object as any;
+
+      // Highlight clicked mesh with random color
+      if (clickedMesh.material) {
+        const randomColor = new THREE.Color(Math.random(), Math.random(), Math.random());
+        clickedMesh.material.color = randomColor;
+        clickedMesh.material.needsUpdate = true;
+      }
+    }
+  }
+
+  // Apply fabric to the model
+  protected applyFabric(fabric: Fabric): void {
+    if (!this.model) {
+      this.selectedFabric.set(fabric);
+      return;
+    }
+
+    this.selectedFabric.set(fabric);
+
+    // Adjust tone mapping exposure based on fabric type
+    if (fabric.color_code && !fabric.pattern_image) {
+      // Solid color - use moderate exposure for accurate color representation
+      this.renderer.toneMappingExposure = 0.75;
+    } else {
+      // Pattern/texture - use higher exposure for better visibility
+      this.renderer.toneMappingExposure = 1.2;
+    }
+
+    // Show tiling controls only for patterns
+    if (fabric.pattern_image) {
+      this.showTilingControls.set(true);
+      // Reset to fabric's default tiling but enforce minimum of 10
+      const defaultTiling = Math.max(fabric.tiling ?? 10, 10);
+      this.uvTilingX.set(defaultTiling);
+      this.uvTilingY.set(defaultTiling);
+    } else {
+      this.showTilingControls.set(false);
+    }
+
+    // Apply allowed flags if fabric has them
+    if (fabric.allowed_flags && Object.keys(fabric.allowed_flags).length > 0) {
+      this.applyAllowedFlags(fabric.allowed_flags);
+    }
+
+    const textureLoader = new THREE.TextureLoader();
+
+    let loadingCount = 0;
+    let loadedCount = 0;
+
+    // Count meshes that need texture loading
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.material && fabric.pattern_image) {
+        loadingCount++;
+      }
+    });
+
+    // If no textures to load (solid color only), turn off loading immediately
+    if (loadingCount === 0) {
+      this.isFabricLoading.set(false);
+    }
+
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.material) {
+        // If fabric has a pattern image, load it as texture
+        if (fabric.pattern_image) {
+          const textureUrl = fabric.pattern_image;
+          textureLoader.load(
+            textureUrl,
+            (texture) => {
+              // Configure texture
+              texture.wrapS = THREE.RepeatWrapping;
+              texture.wrapT = THREE.RepeatWrapping;
+              texture.repeat.set(this.uvTilingX(), this.uvTilingY());
+              (texture as any).encoding = THREE.sRGBEncoding;
+
+              // Apply texture to material
+              if (child.material.map) {
+                child.material.map.dispose();
+              }
+              child.material.map = texture;
+
+              // Reset color to white so texture shows properly
+              child.material.color = new THREE.Color(0xffffff);
+              // Make material transparent
+              child.material.transparent = true;
+              child.material.opacity = 1.0; // Adjust this value (0.0 = fully transparent, 1.0 = fully opaque)
+              child.material.needsUpdate = true;
+
+              // Track loading completion
+              loadedCount++;
+              if (loadedCount === loadingCount) {
+                this.isFabricLoading.set(false);
+              }
+            },
+            undefined,
+            (error) => {
+              console.error('Error loading texture:', error);
+              loadedCount++;
+              if (loadedCount === loadingCount) {
+                this.isFabricLoading.set(false);
+              }
+            }
+          );
+        }
+        // If fabric has only color code, apply solid color
+        else if (fabric.color_code) {
+          const materials: THREE.Material[] = (Array.isArray(child.material)
+            ? child.material
+            : [child.material]) as THREE.Material[];
+          const colorCode = fabric.color_code as string;
+
+          materials.forEach((material: THREE.Material) => {
+            if (!material) return;
+
+            const materialAny = material as any;
+            if (materialAny.map) {
+              materialAny.map.dispose();
+              materialAny.map = null;
+            }
+
+            this.applySolidFabricColor(materialAny, colorCode, child.name || 'model');
+          });
+        }
+      }
+    });
+
+    // Also apply fabric to all loaded style meshes
+    Object.values(this.styleMeshes).forEach((styleMesh) => {
+      this.applyFabricToMesh(styleMesh, fabric);
+    });
+  }
+
+  // Select fabric from UI
+  protected selectFabric(fabric: Fabric): void {
+    // Ensure center grid is showing the correct category for this fabric
+    const solids = this.solidFabrics();
+    const patterns = this.patternFabrics();
+    if (solids.find(s => s.id === fabric.id)) {
+      this.activeCategory.set('solid');
+    } else if (patterns.find(p => p.id === fabric.id)) {
+      this.activeCategory.set('pattern');
+    }
+
+    this.isFabricLoading.set(true);
+    this.applyFabric(fabric);
+  }
+
+  // Apply style mesh
+  protected applyStyle(styleKey: string, style: Style, shouldRotate = true): void {
+    if (!this.model) {
+      return;
+    }
+
+    const currentStyles = this.selectedStyles();
+    this.selectedStyles.set({ ...currentStyles, [styleKey]: style });
+
+    // Handle specific mesh visibility based on style name
+    const meshNameMapping: { [key: string]: string } = {
+      'Plain': 'Back_Plain_Bottom_Curved',
+      'Box Pleat': 'Box_Pleat_Bottom_Curved',
+      'Side Pleat': 'Box_Pleat_Bottom_Straight'
+    };
+
+    // Check if this style has a direct mesh mapping
+    if (meshNameMapping[style.name]) {
+      const targetMeshName = meshNameMapping[style.name];
+      const relatedMeshes = Object.values(meshNameMapping);
+
+      // Hide all related meshes first
+      this.model.traverse((child: any) => {
+        if (child.isMesh && child.name && relatedMeshes.includes(child.name)) {
+          child.visible = false;
+        }
+      });
+
+      // Show only the target mesh
+      this.model.traverse((child: any) => {
+        if (child.isMesh && child.name === targetMeshName) {
+          child.visible = true;
+        }
+      });
+
+      // Update mesh list UI
+      this.rebuildMeshList();
+    }
+
+    // Auto-select Normal/Straight when With Cuff is selected
+    if (styleKey === 'Cuff' && style.name === 'With Cuff') {
+      const allStyles = this.styles();
+      const styleOptions = allStyles['Style'];
+      if (styleOptions) {
+        const normalStraight = styleOptions.find(s => s.name === 'Normal/Straight');
+        if (normalStraight) {
+          // Update selected styles
+          const updatedStyles = { ...currentStyles, [styleKey]: style, 'Style': normalStraight };
+          this.selectedStyles.set(updatedStyles);
+          // Apply the Normal/Straight style
+          this.applyStyle('Style', normalStraight, false);
+        }
+      }
+      // Ensure cuff-specific flags show cuff meshes (e.g., Cuff_Narrow)
+      try {
+        const flags = style.style_flags ? { ...style.style_flags } : {};
+        // If the API didn't set Cuff_Narrow, enable it when With Cuff is selected
+        if (!flags['Cuff_Narrow']) {
+          flags['Cuff_Narrow'] = true;
+        }
+        // Apply these flags scoped to the Cuff category so meshes update accordingly
+        this.applyStyleFlags(flags, 'Cuff');
+      } catch (err) {
+        console.warn('Failed to apply cuff flags for With Cuff:', err);
+      }
+    }
+    // Handle sleeve variations: treat 'Short' or 'Half' as short sleeve and hide cuffs,
+    // and 'Long' as long sleeve to show cuffs. Matching is case-insensitive and substring-based.
+    if (styleKey == 'sleeve' && style && style.name) {
+      const nameLower = (style.name || '').toLowerCase();
+      const isShort = /short|half/.test(nameLower);
+      const isLong = /long/.test(nameLower);
+
+      // Update signal used by template to hide cuff options when sleeve is short
+      this.sleeveIsShort.set(!!isShort);
+      const cuffMeshNames = [
+        'Cuffs_2_Button_1_0',
+        'Cuffs_2_Button_2_1',
+        'Cuffs_1_Button_1_0',
+        'Cuffs_1_Button_2_1',
+        'Cuffs_French_Button_1_0',
+        'Cuffs_French_Button_2_1',
+        'Cuffs_Round_1_0',
+        'Cuffs_Round_2_1',
+        'Cuffs_Square_1_0',
+        'Cuffs_Square_2_1',
+        'Cuffs_Angle_1_0',
+        'Cuffs_Angle_2_1',
+        'Cuffs_Round_1_0',
+        'Cuffs_Round_2_1',
+        'Cuffs_French_Round_1_0',
+        'Cuffs_French_Round_2_1',
+        'Cuffs_French_Square_1_0',
+        'Cuffs_French_Square_2_1',
+        'Cuffs_French_Angle_1_0',
+        'Cuffs_French_Angle_2_1',
+      ];
+
+      if (isShort) {
+        // Hide cuff meshes
+        this.model.traverse((child: any) => {
+          if (child.isMesh && child.name) {
+            if (cuffMeshNames.includes(child.name)) {
+              child.visible = false;
+            }
+          }
+        });
+
+        // Remove any loaded cuff style meshes
+        const cuffSlotKey = 'Slots/Cuff';
+        if (this.styleMeshes[cuffSlotKey]) {
+          this.model.remove(this.styleMeshes[cuffSlotKey]);
+          this.styleMeshes[cuffSlotKey].traverse((child: any) => {
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) {
+              if (Array.isArray(child.material)) {
+                child.material.forEach((mat: any) => mat.dispose());
+              } else {
+                child.material.dispose();
+              }
+            }
+          });
+          delete this.styleMeshes[cuffSlotKey];
+        }
+
+        this.cuffVisible.set(false);
+        // Update mesh list UI
+        this.rebuildMeshList();
+      }
+
+      if (isLong) {
+        // Show cuff meshes
+        this.model.traverse((child: any) => {
+          if (child.isMesh && child.name) {
+            if (cuffMeshNames.includes(child.name)) {
+              child.visible = true;
+            }
+          }
+        });
+
+        this.cuffVisible.set(true);
+        // Update mesh list UI
+        this.rebuildMeshList();
+      }
+    }
+
+    if (shouldRotate) {
+      if (this.isBackCategory(styleKey)) {
+        this.focusBackView();
+      } else {
+        this.focusFrontView();
+      }
+    }
+
+    // Apply style flags to show/hide mesh parts using blend shapes
+    if (style.style_flags) {
+      this.applyStyleFlags(style.style_flags, styleKey);
+    }
+
+    const meshUrl = this.buildCompleteMeshUrl(style);
+    const slotKey = style.slot_key;
+
+    // Check if mesh_url is valid (not just base storage URL)
+    const hasValidMeshUrl = meshUrl &&
+      meshUrl !== '/storage' &&
+      meshUrl !== '/storage/' &&
+      meshUrl.includes('.glb');
+
+    if (!hasValidMeshUrl) {
+      // Remove any existing mesh from this slot
+      if (this.styleMeshes[slotKey]) {
+        this.model.remove(this.styleMeshes[slotKey]);
+        this.styleMeshes[slotKey].traverse((child: any) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (Array.isArray(child.material)) {
+              child.material.forEach((mat: any) => mat.dispose());
+            } else {
+              child.material.dispose();
+            }
+          }
+        });
+        delete this.styleMeshes[slotKey];
+      }
+
+      return;
+    }
+
+    const loader = new GLTFLoader();
+    loader.load(
+      meshUrl,
+      (gltf) => {
+        // Remove previous mesh from this slot if exists
+        if (this.styleMeshes[slotKey]) {
+          this.model.remove(this.styleMeshes[slotKey]);
+          this.styleMeshes[slotKey].traverse((child: any) => {
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) {
+              if (Array.isArray(child.material)) {
+                child.material.forEach((mat: any) => mat.dispose());
+              } else {
+                child.material.dispose();
+              }
+            }
+          });
+        }
+
+        // Add new style mesh
+        const styleMesh = gltf.scene;
+        this.styleMeshes[slotKey] = styleMesh;
+
+        // Apply current fabric to the new mesh
+        const currentFabric = this.selectedFabric();
+        if (currentFabric) {
+          this.applyFabricToMesh(styleMesh, currentFabric);
+        }
+
+        this.model.add(styleMesh);
+      },
+      undefined,
+      (error) => {
+        console.error(`Failed to load mesh for style "${style.name}" from URL: ${meshUrl}`, error);
+      }
+    );
+  }
+
+  // Helper method to apply fabric to a specific mesh
+  private applyFabricToMesh(mesh: THREE.Group, fabric: Fabric): void {
+    const textureLoader = new THREE.TextureLoader();
+
+    mesh.traverse((child: any) => {
+      if (child.isMesh && child.material) {
+        // If fabric has a pattern image, load it as texture
+        if (fabric.pattern_image) {
+          const textureUrl = fabric.pattern_image;
+          textureLoader.load(
+            textureUrl,
+            (texture) => {
+              texture.wrapS = THREE.RepeatWrapping;
+              texture.wrapT = THREE.RepeatWrapping;
+              texture.repeat.set(this.uvTilingX(), this.uvTilingY());
+              (texture as any).encoding = THREE.sRGBEncoding;
+
+              if (child.material.map) {
+                child.material.map.dispose();
+              }
+              child.material.map = texture;
+              child.material.color = new THREE.Color(0xffffff);
+              // Make material transparent
+              child.material.transparent = true;
+              child.material.opacity = 1.0; // Adjust this value (0.0 = fully transparent, 1.0 = fully opaque)
+              child.material.needsUpdate = true;
+            }
+          );
+        }
+        // If fabric has only color code, apply solid color
+        else if (fabric.color_code) {
+          const materials: THREE.Material[] = (Array.isArray(child.material)
+            ? child.material
+            : [child.material]) as THREE.Material[];
+          const colorCode = fabric.color_code as string;
+
+          materials.forEach((material: THREE.Material) => {
+            if (!material) return;
+
+            const materialAny = material as any;
+            if (materialAny.map) {
+              materialAny.map.dispose();
+              materialAny.map = null;
+            }
+
+            this.applySolidFabricColor(materialAny, colorCode, child.name || 'style');
+          });
+        }
+      }
+    });
+  }
+
+  private applySolidFabricColor(material: THREE.Material, colorHex: string, context: string): void {
+    void context;
+    const srgbColor = new THREE.Color(colorHex);
+    const linearColor = srgbColor.clone().convertSRGBToLinear();
+    const materialAny = material as any;
+
+    if (materialAny.color) {
+      materialAny.color.copy(linearColor);
+    }
+    if (materialAny.emissive) {
+      materialAny.emissive.setHex(0x000000);
+    }
+
+    materialAny.roughness = 1;
+    materialAny.metalness = 0;
+    materialAny.envMapIntensity = 0;
+    materialAny.reflectivity = 0;
+    materialAny.needsUpdate = true;
+
+  }
+
+  private focusFrontView(): void {
+    if (!this.camera || !this.controls) return;
+    this.startCameraTransition(this.frontViewAngle);
+  }
+
+  private focusBackView(): void {
+    if (!this.camera || !this.controls) return;
+    this.startCameraTransition(this.backViewAngle);
+  }
+
+  private startCameraTransition(targetAngle: number, duration = 400): void {
+    if (!this.camera) return;
+    const currentAngle = this.getCurrentCameraAngle();
+    const deltaAngle = this.normalizeAngle(targetAngle - currentAngle);
+    const { x, y, z } = this.camera.position;
+    const radius = THREE.MathUtils.clamp(
+      Math.sqrt(x * x + z * z),
+      this.cameraMinDistance,
+      this.cameraMaxDistance
+    );
+    this.controls.target.set(0, 0, 0);
+    this.cameraTransition = {
+      startAngle: currentAngle,
+      deltaAngle,
+      duration,
+      startTime: performance.now(),
+      radius,
+      startHeight: y
+    };
+  }
+
+  private getCurrentCameraAngle(): number {
+    if (!this.camera) return 0;
+    const { x, z } = this.camera.position;
+    return Math.atan2(x, z);
+  }
+
+  private normalizeAngle(angle: number): number {
+    let normalized = angle;
+    while (normalized > Math.PI) normalized -= Math.PI * 2;
+    while (normalized <= -Math.PI) normalized += Math.PI * 2;
+    return normalized;
+  }
+
+  private updateCameraTransition(timestamp?: number): void {
+    if (!this.cameraTransition || timestamp === undefined) return;
+    const { startAngle, deltaAngle, duration, startTime, radius, startHeight } = this.cameraTransition;
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const currentAngle = startAngle + deltaAngle * progress;
+
+    this.updateCameraPosition(currentAngle, radius, startHeight);
+
+    if (progress >= 1) {
+      this.cameraTransition = undefined;
+    }
+  }
+
+  private updateCameraPosition(angle: number, radius = this.cameraRadius, height = this.cameraHeight): void {
+    if (!this.camera) return;
+    const x = Math.sin(angle) * radius;
+    const z = Math.cos(angle) * radius;
+    this.camera.position.set(x, height, z);
+  }
+
+  private isBackCategory(category: string): boolean {
+    return category?.toLowerCase().includes('back');
+  }
+
+  private initializeDefaultStyles(stylesMap: { [key: string]: Style[] }): void {
+    const defaults: { [key: string]: Style } = {};
+    Object.keys(stylesMap).forEach((category) => {
+      const list = stylesMap[category];
+      if (list && list.length > 0) {
+        defaults[category] = list[0];
+      }
+    });
+
+    if (Object.keys(defaults).length > 0) {
+      this.selectedStyles.set(defaults);
+    }
+  }
+
+  private reapplyStoredStyles(): void {
+    const stored = this.selectedStyles();
+    Object.keys(stored).forEach((category) => {
+      const style = stored[category];
+      if (style) {
+        this.applyStyle(category, style, false);
+      }
+    });
+  }
+
+  // Apply style flags to control mesh visibility using blend shapes
+  private applyStyleFlags(styleFlags: { [key: string]: boolean }, styleCategory?: string): void {
+    if (!this.model) return;
+
+
+
+
+
+    // Collect all mesh names from the model
+    const allModelMeshes: string[] = [];
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.name) {
+        allModelMeshes.push(child.name);
+      }
+    });
+
+
+
+    // Find which flags are TRUE in the API response
+    const trueFlagKeys = Object.keys(styleFlags).filter(key => styleFlags[key] === true);
+    const falseFlagKeys = Object.keys(styleFlags).filter(key => styleFlags[key] === false);
+
+
+
+
+    // Match TRUE flags with mesh names (exact match or contains match)
+    const meshesToShow: string[] = [];
+    trueFlagKeys.forEach(flagKey => {
+      const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
+
+      allModelMeshes.forEach(meshName => {
+        const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
+
+        // Check for exact match or if mesh name contains the flag
+        if (normalizedMeshName === normalizedFlag ||
+          normalizedMeshName.includes(normalizedFlag) ||
+          normalizedFlag.includes(normalizedMeshName)) {
+          if (!meshesToShow.includes(meshName)) {
+            meshesToShow.push(meshName);
+
+          }
+        }
+      });
+    });
+
+
+
+    // Match FALSE flags with mesh names to hide
+    const meshesToHide: string[] = [];
+    falseFlagKeys.forEach(flagKey => {
+      const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
+
+      allModelMeshes.forEach(meshName => {
+        const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
+
+        if (normalizedMeshName === normalizedFlag ||
+          normalizedMeshName.includes(normalizedFlag) ||
+          normalizedFlag.includes(normalizedMeshName)) {
+          if (!meshesToHide.includes(meshName)) {
+            meshesToHide.push(meshName);
+
+          }
+        }
+      });
+    });
+
+
+
+    // Get meshes that belong to the current style category
+    const categoryMeshes: string[] = [];
+    if (styleCategory) {
+      const normalizedCategory = styleCategory.toLowerCase().replace(/\s+/g, '-');
+
+      allModelMeshes.forEach(meshName => {
+        const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
+
+        // Check if mesh name contains words from the category
+        const categoryWords = normalizedCategory.split('-');
+        const matchesCategory = categoryWords.some(word =>
+          word.length > 2 && normalizedMeshName.includes(word)
+        );
+
+        if (matchesCategory) {
+          categoryMeshes.push(meshName);
+        }
+      });
+
+
+    }
+
+    // Apply visibility - only affect meshes that belong to this style category
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.name) {
+        const wasVisible = child.visible;
+
+        // If this mesh belongs to the current style category (or no category specified)
+        if (categoryMeshes.length === 0 || categoryMeshes.includes(child.name)) {
+          // Explicit show takes priority
+          if (meshesToShow.includes(child.name)) {
+            child.visible = true;
+
+          }
+          // Explicit hide
+          else if (meshesToHide.includes(child.name)) {
+            child.visible = false;
+
+          }
+          // If there are TRUE flags and this mesh doesn't match any, hide it within category
+          else if (trueFlagKeys.length > 0 && categoryMeshes.includes(child.name)) {
+            child.visible = false;
+
+          }
+        }
+      }
+
+      // Also handle blend shapes if they exist
+      if (child.isMesh && child.morphTargetDictionary && child.morphTargetInfluences) {
+        const dict = child.morphTargetDictionary;
+
+        Object.keys(styleFlags).forEach((flagKey) => {
+          const flagValue = styleFlags[flagKey];
+
+          if (dict[flagKey] !== undefined) {
+            const index = dict[flagKey];
+            const targetValue = flagValue ? 1 : 0;
+            child.morphTargetInfluences[index] = targetValue;
+
+            const blendShape = this.blendShapes.find(
+              b => b.meshName === child.name && b.shapeName === flagKey
+            );
+            if (blendShape) {
+              blendShape.value = targetValue;
+            }
+          }
+        });
+      }
+    });
+
+    // Update mesh list
+    this.rebuildMeshList();
+
+  }
+
+  // Apply allowed flags from fabric selection
+  private applyAllowedFlags(allowedFlags: { [key: string]: boolean }): void {
+    if (!this.model) return;
+
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.morphTargetDictionary && child.morphTargetInfluences) {
+        const dict = child.morphTargetDictionary;
+
+        // Iterate through all allowed flags
+        Object.keys(allowedFlags).forEach((flagKey) => {
+          const flagValue = allowedFlags[flagKey];
+
+          // Check if this mesh has a blend shape matching the flag key
+          if (dict[flagKey] !== undefined) {
+            const index = dict[flagKey];
+            const targetValue = flagValue ? 1 : 0;
+            child.morphTargetInfluences[index] = targetValue;
+
+            // Update blend shapes array for UI
+            const blendShape = this.blendShapes.find(
+              b => b.meshName === child.name && b.shapeName === flagKey
+            );
+            if (blendShape) {
+              blendShape.value = targetValue;
+            }
+          }
+        });
+      }
+    });
+  }
+
+  // Update UV tiling for the selected fabric
+  protected updateTiling(axis: 'x' | 'y', value: number): void {
+    // Link X and Y values - changing one updates both
+    this.uvTilingX.set(value);
+    this.uvTilingY.set(value);
+
+    // Reapply the selected fabric with new tiling
+    const fabric = this.selectedFabric();
+    if (fabric && fabric.pattern_image) {
+      this.applyFabricTexture();
+    }
+  }
+
+  // Apply texture with current tiling values
+  private applyFabricTexture(): void {
+    const fabric = this.selectedFabric();
+    if (!this.model || !fabric || !fabric.pattern_image) return;
+
+    this.isFabricLoading.set(true);
+    const textureLoader = new THREE.TextureLoader();
+    const textureUrl = fabric.pattern_image;
+
+    let loadingCount = 0;
+    let loadedCount = 0;
+
+    // Count meshes that need texture loading
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.material) {
+        loadingCount++;
+      }
+    });
+
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.material) {
+        textureLoader.load(
+          textureUrl,
+          (texture) => {
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set(this.uvTilingX(), this.uvTilingY());
+            (texture as any).encoding = THREE.sRGBEncoding;
+
+            if (child.material.map) {
+              child.material.map.dispose();
+            }
+            child.material.map = texture;
+            child.material.color = new THREE.Color(0xffffff);
+            child.material.needsUpdate = true;
+
+            // Track loading completion
+            loadedCount++;
+            if (loadedCount === loadingCount) {
+              this.isFabricLoading.set(false);
+            }
+          },
+          undefined,
+          (error) => {
+            console.error('Error loading texture:', error);
+            loadedCount++;
+            if (loadedCount === loadingCount) {
+              this.isFabricLoading.set(false);
+            }
+          }
+        );
+      }
+    });
+  }
+}

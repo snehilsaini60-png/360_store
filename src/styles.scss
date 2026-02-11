@@ -1,104 +1,55 @@
-.shirt-label {
-  display: inline-block;
-  padding: 8px 14px;
-  background: linear-gradient(135deg, #ff8a00 0%, #ff2a68 100%) !important;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 14px;
-  border-radius: 24px;
-  box-shadow:
-    0 8px 20px rgba(255, 42, 104, 0.18),
-    0 2px 6px rgba(0, 0, 0, 0.45);
-  cursor: pointer;
-  user-select: none;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  position: relative;
-  z-index: 1;
+@font-face {
+  font-family: "Georgia Regular";
+  font-style: normal;
+  font-weight: normal;
+  src:
+    local("Georgia Regular"),
+    url("/font/georgia.woff") format("woff");
 }
 
-.shirt-label:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow:
-    0 14px 30px rgba(255, 42, 104, 0.22),
-    0 6px 12px rgba(0, 0, 0, 0.5);
+@font-face {
+  font-family: "Georgia Italic";
+  font-style: normal;
+  font-weight: normal;
+  src:
+    local("Georgia Italic"),
+    url("/font/georgiai.woff") format("woff");
 }
-body {
-  font-family: "Georgia";
-  margin: 0px;
-  padding: 0px;
+
+@font-face {
+  font-family: "Georgia Bold";
+  font-style: normal;
+  font-weight: normal;
+  src:
+    local("Georgia Bold"),
+    url("/font/georgiab.woff") format("woff");
 }
+
+@font-face {
+  font-family: "Georgia Bold Italic";
+  font-style: normal;
+  font-weight: normal;
+  src:
+    local("Georgia Bold Italic"),
+    url("/font/georgiaz.woff") format("woff");
+}
+
+.login-bg {
+  background: url("/images/bg.jpg") no-repeat !important;
+  width: 100%;
+  height: 100vh;
+  background-position: top;
+  background-size: 100% !important;
+  position: absolute;
+  top: 0;
+}
+
 .main-part {
   background-color: #f0e6de;
   max-width: 2100px;
   margin: 0px auto;
-  padding: 8px;
+  padding: 30px 8px 20px;
   border-radius: 6px;
-}
-.login-image img {
-  width: 100%;
-}
-.login-form {
-  flex: 1;
-  padding: 117px 30px;
-  display: flex;
-  flex-direction: column;
-}
-
-.login-form h2 {
-  color: #454545;
-  font-size: 44px;
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: 40px;
-  font-style: italic;
-  font-family: "Georgia";
-}
-
-.login-form form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.login-form input {
-  padding: 12px 20px;
-  font-size: 15px;
-  border: 1px solid #454545;
-  border-radius: 50px;
-  outline: none;
-  transition: border 0.3s ease;
-  font-style: italic;
-}
-
-.login-form input:focus {
-  border-color: #555;
-}
-
-.login-form button {
-  background-color: #454545;
-  color: #fff;
-  border: none;
-  font-style: italic;
-  padding: 10px 0px;
-  font-size: 22px;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  font-family: "Georgia";
-  font-style: italic;
-  margin-top: 36px;
-}
-
-.login-form button:hover {
-  background-color: #222;
-}
-form input,
-form button {
-  box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.2);
 }
 
 .main-part2 {
@@ -150,7 +101,7 @@ ul.tabs {
 }
 ul.tabs li {
   background: none;
-  color: #454545;
+  color: #212529;
   display: inline-block;
   padding: 10px 30px;
   cursor: pointer;
@@ -161,7 +112,7 @@ ul.tabs li {
 
 ul.tabs li.current {
   background: #fff;
-  color: #454545;
+  color: #212529;
   font-family: "Georgia";
   font-weight: 700;
   font-style: italic;
@@ -193,19 +144,27 @@ ul.tabs li.current {
 }
 .image-part {
   text-align: center;
+  width: 100%;
+  height: auto;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
 }
 .image-part img {
-  max-width: 110px;
-  margin-top: 28px;
+  width: auto !important;
+  max-height: 150px !important;
 }
+
 .title-name {
   margin: 0px;
   background: #e5e5e5;
   border-radius: 6px;
   text-align: center;
-  padding: 1px 0px;
+  padding: 8px 0px;
   margin-top: 14px;
   font-style: italic;
+  font-size: 18px;
+  font-weight: 500;
 }
 .collecton-part {
   position: relative;
@@ -221,14 +180,7 @@ ul.tabs li.current {
   border: 3px solid #fff;
   top: -48px;
 }
-.cancle-part2 {
-  background: #454545;
-  border-radius: 50px;
-  color: #fff;
-  padding: 7px 9px;
-  font-size: 18px;
-  border: 3px solid #fff;
-}
+
 .cancle-section {
   text-align: end;
   margin-top: 6px;
@@ -271,12 +223,10 @@ ul.tabs li.current {
   padding: 15px;
   width: 100%;
   text-align: center;
-  height: 350px;
+  height: 450px !important;
 }
 
 .main-image-box img {
-  max-width: 280px;
-  width: 100%;
   margin-top: 15px;
 }
 
@@ -285,7 +235,7 @@ ul.tabs li.current {
   top: 50%;
   transform: translateY(-50%);
   font-size: 28px;
-  color: #333;
+  color: #212529;
   cursor: pointer;
   transition: 0.3s;
 }
@@ -308,21 +258,18 @@ ul.tabs li.current {
   gap: 12px;
   margin-top: -14px;
   font-size: 20px;
-  color: #333;
+  color: #212529;
   cursor: pointer;
 }
 
-.icons i:hover {
+.icons svg:hover {
   color: #007bff;
 }
 
 /* Thumbnails */
 .thumbs {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
   margin-top: 15px;
-  flex-wrap: wrap;
   width: 100%;
 }
 
@@ -333,9 +280,9 @@ ul.tabs li.current {
   border-radius: 8px;
   border: 2px solid transparent;
   cursor: pointer;
-  transition: 0.3s;
   background: #fff;
   padding: 8px;
+  margin-right: 10px;
 }
 
 .thumbs img.active,
@@ -362,24 +309,179 @@ ul.tabs li.current {
   color: #fff;
   padding: 9px 23px;
   font-size: 18px;
-  border: 3px solid #fff;
+  width: 50px;
+  height: 50px;
+  border: 0px;
+}
+
+.popup-modal {
+  max-width: 90%;
+}
+
+.all-menu-itme li {
+  color: #212529 !important;
+}
+
+.all-menu-itme li.active {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+.all-menu-itme li:hover {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+.collecton-part {
+  padding: 0px !important;
+}
+.categori-part {
+  padding-bottom: 0px !important;
+}
+
+.modal-01 {
+  position: relative;
+}
+
+.close {
+  position: absolute !important;
+  right: 0px !important;
+  background: #000 !important;
+  margin-top: -27px !important;
+  margin-right: -20px !important;
+}
+
+.close svg {
+  margin-top: 0px !important;
+  margin-right: 0px !important;
+}
+
+.popup-modal {
+  overflow: visible !important;
+}
+.close {
+  z-index: 9999;
+}
+.close svg {
+  margin-left: -8px;
+  color: #000;
+  fill: #fff;
+  opacity: 1;
   width: 50px;
 }
-@media (max-width: 1199px) {
-  .login-form {
-    padding: 75px 10px;
+
+.tab-link.current {
+  cursor: pointer;
+  background: #fff !important;
+  color: #454545 !important;
+  border: 0px !important;
+  border-radius: 0px !important;
+  margin-bottom: -2px !important;
+}
+.tab-content {
+  padding-top: 15px;
+}
+
+.content-menu-sidebar h2 {
+  padding-bottom: 20px !important;
+}
+.tabs {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 11px;
+  height: 60px;
+  font-size: 20px;
+}
+
+.tab-content {
+  max-height: 600px;
+  min-height: 600px;
+}
+.main-part2 {
+  position: relative;
+}
+
+.close svg {
+  margin-left: -25px;
+  margin-top: -2px;
+}
+
+.icons {
+  gap: 12px;
+  position: absolute !important;
+  top: inherit !important;
+  right: 20px;
+  bottom: 15px !important;
+  height: 30px !important;
+}
+
+.left01 {
+  margin-right: 20px !important;
+}
+.right01 {
+  margin-left: 20px !important;
+}
+
+h2 {
+  font-family: "Georgia";
+  font-weight: 700;
+  font-style: italic;
+}
+
+.close-btn-part.cancle-part2 {
+  margin-top: -55px !important;
+}
+
+.info-section[_ngcontent-ng-c1328792156] {
+  height: 600px;
+}
+
+.right-c {
+  position: absolute;
+  left: -55px;
+  top: -10px;
+}
+.hide .right-c {
+  position: relative;
+  left: 15px;
+  top: -19px;
+}
+
+.close {
+  position: absolute !important;
+  right: 0px !important;
+  background: #000 !important;
+  margin-top: -27px !important;
+  margin-right: -20px !important;
+  border: 2px solid #fff;
+  line-height: 15px;
+}
+.login-bg {
+  background-size: cover !important;
+  background-position: center !important;
+}
+@media (max-width: 1400px) {
+  .right-c {
+    left: 14px;
   }
+}
+
+@media (max-width: 1199px) {
   .main-part {
     max-width: 970px;
   }
   .categori-part h2 {
     font-size: 22px;
   }
+
+  .login-bg {
+    background-size: 100% 100% !important;
+  }
 }
 @media (max-width: 992px) {
-  .login-image {
-    display: none;
-  }
   .main-part {
     max-width: 500px;
   }
@@ -392,6 +494,13 @@ ul.tabs li.current {
   }
   .categori-part h2 {
     margin: 16px 0px;
+  }
+  .login-bg {
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  .menu-dropdown {
+    top: 3px;
   }
 }
 
@@ -409,12 +518,96 @@ ul.tabs li.current {
     width: 60px;
     height: 60px;
   }
-  .login-form h2 {
-    font-size: 38px;
-    margin-bottom: 30px;
+
+  .info-section p {
+    font-size: 17px;
   }
-  .login-form button {
-    font-size: 20px;
-    margin-top: 16px;
+
+  .zoom-image-container {
+    max-height: 60vh;
+  }
+
+  .zoom-hint {
+    font-size: 12px;
+    padding: 6px 15px;
+  }
+  .thumbs {
+    margin-bottom: 20px;
+  }
+  .dialog-overlay section {
+    margin-top: 41px;
+  }
+  .zoom-modal-overlay {
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+  .close {
+    margin-top: -27px !important;
+    margin-right: -14px !important;
+  }
+
+  .close.close-btn-part {
+    margin-top: -55px !important;
+    margin-right: -10px !important;
+  }
+
+  .menu-dropdown {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px;
+    font-size: 16px;
+    position: relative;
+    right: 0px;
+    top: 0px;
+  }
+
+  .categori-part {
+    padding: 0px 0px;
+  }
+  .close.close-btn-part {
+    margin-top: -25px !important;
+    margin-right: -10px !important;
+  }
+  .menu-dropdown {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px;
+    font-size: 16px;
+    position: relative;
+    right: 0px;
+    top: 0px;
+  }
+
+  .categori-part {
+    padding: 10px 0px 0px !important;
+  }
+  .tabs {
+    list-style: none;
+    padding: 0;
+    display: block !important;
+    height: auto !important;
+    width: 100% !important;
+    gap: 15px;
+    flex-wrap: inherit;
+    position: relative;
+  }
+  .tabs .tab-link {
+    font-size: 13px !important;
+    display: block !important;
+    width: 100% !important;
+    float: left;
+    position: relative;
+    padding: 10px;
+  }
+
+  .info-section h2 {
+    font-size: 22px;
+  }
+  .info-section p {
+    font-size: 14px;
+  }
+  .content-menu-sidebar h2 {
+    padding-bottom: 10px !important;
   }
 }
+

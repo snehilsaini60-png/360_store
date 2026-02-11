@@ -1,3 +1,67 @@
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  
+  .loading-content {
+    text-align: center;
+    color: white;
+    
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #4db8e8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 30px;
+    }
+    
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0 0 20px;
+      letter-spacing: 1px;
+    }
+    
+    .progress-bar {
+      width: 300px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0 auto 15px;
+      
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4db8e8 0%, #3da4d4 100%);
+        border-radius: 10px;
+        transition: width 0.3s ease;
+      }
+    }
+    
+    p {
+      font-size: 16px;
+      font-weight: 500;
+      margin: 0;
+      opacity: 0.8;
+    }
+  }
+  
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 #hoverCircle {
   position: fixed;
   width: 40px;
@@ -11,35 +75,6 @@
   z-index: 9999;
 }
 
-#popup {
-  position: fixed;
-  inset: 0; /* cover entire viewport */
-  display: none; /* shown via inline style or JS */
-  z-index: 10000;
-}
-
-/* backdrop */
-.popup-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(17,17,17,0.66);
-  backdrop-filter: blur(4px);
-}
-
-.popup-modal {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(1850px, 100vw);
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  color: #222;
-}
 :host {
   display: block;
   width: 100%;
@@ -76,4 +111,93 @@
 
 .fade-in {
   opacity: .007;
+}
+.custom-slider-box {
+  width: 300px;
+  height: 200px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+  background: #fff;
+}
+
+.slider-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.image-slider {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.slider-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s ease-in-out;
+}
+
+.slider-track img {
+  min-width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slider-prev,
+.slider-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  font-size: 24px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  z-index: 10;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.slider-prev:hover,
+.slider-next:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.slider-prev {
+  left: 10px;
+}
+
+.slider-next {
+  right: 10px;
+}
+
+.slick-dots li button:before {
+  color: #000 !important;
+}
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.infospot-highlight {
+  animation: pulse 1.2s infinite;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.9));
 }

@@ -26,6 +26,9 @@
             "assets": [{
               "glob": "**/*",
               "input": "public"
+            }, {
+              "input": "src",
+              "glob": "web.config"
             }],
             "styles": [
               "public/css/bootstrap.min.css",
@@ -45,11 +48,12 @@
                   "maximumError": "800kB"
                 }
               ],
-             "baseHref": "/build/",
+              "baseHref": "/",
               "outputHashing": "all",
               "serviceWorker": "ngsw-config.json"
             },
             "development": {
+              
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
@@ -63,6 +67,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "360-viewer:build:production"

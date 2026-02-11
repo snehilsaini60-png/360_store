@@ -1,519 +1,660 @@
-import { AfterViewInit, Component, signal } from '@angular/core';
-
+import { AfterViewInit, Component, signal, inject, computed } from '@angular/core';
 import * as PANOLENS from 'panolens';
-
+import { Vector3, Quaternion } from 'three';
 import { environment } from '../../../environments/environment';
-import { DetailDialog, ProductDetail } from '../detail-dialog/detail-dialog';
-import { Category, Product } from '../../models/product.model';
+import { DetailDialog } from '../detail-dialog/detail-dialog';
+import { CategoryWithSubcategories, ProductFull } from '../../models/product-full.model';
+import { ProductsDialogComponent } from '../products-dialog/products-dialog';
+import { CustomizationDialogComponent } from '../customization-dialog/customization-dialog';
+import { ProductService } from '../../services/product.service';
+import { OfflineService } from '../../services/offline.service';
+import { IndexedDBService } from '../../services/indexdb.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { Location } from '@angular/common';
+import { ProductDetail } from '../../models/product-detail.model';
 
 @Component({
-
   selector: 'app-showroom',
-
   templateUrl: './showroom.html',
-
   styleUrls: ['./showroom.scss'],
-
-  imports: [DetailDialog]
-
+  imports: [DetailDialog, ProductsDialogComponent, CustomizationDialogComponent]
 })
 
 export class Showroom implements AfterViewInit {
+  private readonly productService = inject(ProductService);
+  private readonly offlineService = inject(OfflineService);
+  private readonly indexedDBService = inject(IndexedDBService);
+  private readonly route = inject(ActivatedRoute);
   private imgBase = environment.panoramaImageBasePath;
-  protected showPopup: boolean = false;
+
   protected showDialog = signal(false);
   protected productData = signal<ProductDetail>({
     productCode: '',
-    productId: '',
+    sku: '',
     description: '',
     content: '',
     images: []
   });
 
-  protected categories = signal<Category[]>([
-    {
-      id: 'tab-1',
-      name: 'Silk Ties',
-      products: [
-        {
-          id: 'SDT-01',
-          code: 'SDT-01',
-          name: 'Silk Tie Classic',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png', './images/image1.png'],
-          description: 'Premium silk tie with elegant design',
-          content: 'Made from 100% pure silk with intricate weaving patterns. Perfect for formal occasions and business meetings.'
-        },
-        {
-          id: 'SDT-02',
-          code: 'SDT-02',
-          name: 'Silk Tie Premium',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png'],
-          description: 'Luxury silk tie with modern pattern',
-          content: 'Handcrafted from finest silk materials with contemporary design elements.'
-        },
-        {
-          id: 'SDT-03',
-          code: 'SDT-03',
-          name: 'Silk Tie Royal',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png'],
-          description: 'Royal collection silk tie',
-          content: 'Exclusive design from our royal collection, perfect for distinguished gentlemen.'
-        },
-        {
-          id: 'SDT-04',
-          code: 'SDT-04',
-          name: 'Silk Tie Vintage',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png', './images/image1.png'],
-          description: 'Vintage inspired silk tie',
-          content: 'Classic vintage design with modern silk quality.'
-        },
-        {
-          id: 'SDT-05',
-          code: 'SDT-05',
-          name: 'Silk Tie Executive',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png'],
-          description: 'Executive collection silk tie',
-          content: 'Designed for the modern executive with refined taste.'
-        },
-        {
-          id: 'SDT-06',
-          code: 'SDT-06',
-          name: 'Silk Tie Elegant',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png'],
-          description: 'Elegant silk tie for special occasions',
-          content: 'Perfect for weddings, galas, and special events.'
-        },
-        {
-          id: 'SDT-07',
-          code: 'SDT-07',
-          name: 'Silk Tie Contemporary',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png'],
-          description: 'Contemporary design silk tie',
-          content: 'Modern patterns with traditional silk craftsmanship.'
-        },
-        {
-          id: 'SDT-08',
-          code: 'SDT-08',
-          name: 'Silk Tie Luxury',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png', './images/image1.png'],
-          description: 'Luxury collection silk tie',
-          content: 'From our luxury collection with premium silk quality.'
-        },
-        {
-          id: 'SDT-09',
-          code: 'SDT-09',
-          name: 'Silk Tie Heritage',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png'],
-          description: 'Heritage collection silk tie',
-          content: 'Traditional designs passed down through generations.'
-        },
-        {
-          id: 'SDT-10',
-          code: 'SDT-10',
-          name: 'Silk Tie Signature',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png'],
-          description: 'Signature collection silk tie',
-          content: 'Our signature design with unique silk blend.'
-        },
-        {
-          id: 'SDT-11',
-          code: 'SDT-11',
-          name: 'Silk Tie Prestige',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png', './images/image1.png'],
-          description: 'Prestige collection silk tie',
-          content: 'Prestigious design for the distinguished professional.'
-        },
-        {
-          id: 'SDT-12',
-          code: 'SDT-12',
-          name: 'Silk Tie Imperial',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png'],
-          description: 'Imperial collection silk tie',
-          content: 'Imperial elegance with finest silk materials.'
-        },
-        {
-          id: 'SDT-13',
-          code: 'SDT-13',
-          name: 'Silk Tie Artisan',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png'],
-          description: 'Artisan crafted silk tie',
-          content: 'Handcrafted by master artisans with attention to detail.'
-        },
-        {
-          id: 'SDT-14',
-          code: 'SDT-14',
-          name: 'Silk Tie Masterpiece',
-          category: 'Silk Ties',
-          image: './images/image1.png',
-          images: ['./images/image1.png', './images/image2.png', './images/image1.png'],
-          description: 'Masterpiece collection silk tie',
-          content: 'A true masterpiece in silk tie craftsmanship.'
-        }
-      ]
-    },
-    {
-      id: 'tab-2',
-      name: 'Italian Ties',
-      products: [
-        {
-          id: 'IDT-01',
-          code: 'IDT-01',
-          name: 'Italian Tie Classic',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png', './images/image2.png'],
-          description: 'Authentic Italian tie design',
-          content: 'Imported from Italy with traditional craftsmanship and premium materials.'
-        },
-        {
-          id: 'IDT-02',
-          code: 'IDT-02',
-          name: 'Italian Tie Milan',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png'],
-          description: 'Milan fashion inspired tie',
-          content: 'Inspired by Milan fashion week with contemporary Italian style.'
-        },
-        {
-          id: 'IDT-03',
-          code: 'IDT-03',
-          name: 'Italian Tie Roma',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png'],
-          description: 'Roma collection Italian tie',
-          content: 'Classic Roma design with elegant Italian flair.'
-        },
-        {
-          id: 'IDT-04',
-          code: 'IDT-04',
-          name: 'Italian Tie Venezia',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png', './images/image2.png'],
-          description: 'Venezia inspired Italian tie',
-          content: 'Inspired by the romantic city of Venice with rich colors.'
-        },
-        {
-          id: 'IDT-05',
-          code: 'IDT-05',
-          name: 'Italian Tie Firenze',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png'],
-          description: 'Firenze collection Italian tie',
-          content: 'Florence-inspired design with artistic Italian patterns.'
-        },
-        {
-          id: 'IDT-06',
-          code: 'IDT-06',
-          name: 'Italian Tie Napoli',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png'],
-          description: 'Napoli style Italian tie',
-          content: 'Southern Italian charm with vibrant design elements.'
-        },
-        {
-          id: 'IDT-07',
-          code: 'IDT-07',
-          name: 'Italian Tie Torino',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png'],
-          description: 'Torino collection Italian tie',
-          content: 'Sophisticated design from the fashion capital of Turin.'
-        },
-        {
-          id: 'IDT-08',
-          code: 'IDT-08',
-          name: 'Italian Tie Genova',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png', './images/image2.png'],
-          description: 'Genova inspired Italian tie',
-          content: 'Maritime elegance inspired by the port city of Genoa.'
-        },
-        {
-          id: 'IDT-09',
-          code: 'IDT-09',
-          name: 'Italian Tie Verona',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png'],
-          description: 'Verona romantic collection',
-          content: 'Romantic design inspired by the city of Romeo and Juliet.'
-        },
-        {
-          id: 'IDT-10',
-          code: 'IDT-10',
-          name: 'Italian Tie Bologna',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png'],
-          description: 'Bologna traditional tie',
-          content: 'Traditional Italian design with rich cultural heritage.'
-        },
-        {
-          id: 'IDT-11',
-          code: 'IDT-11',
-          name: 'Italian Tie Palermo',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png', './images/image2.png'],
-          description: 'Palermo collection Italian tie',
-          content: 'Sicilian style with vibrant Mediterranean colors.'
-        },
-        {
-          id: 'IDT-12',
-          code: 'IDT-12',
-          name: 'Italian Tie Trieste',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png'],
-          description: 'Trieste elegant tie',
-          content: 'Elegant design from the Adriatic coastal city.'
-        },
-        {
-          id: 'IDT-13',
-          code: 'IDT-13',
-          name: 'Italian Tie Pisa',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png'],
-          description: 'Pisa classic Italian tie',
-          content: 'Classic Italian style with Tuscan influences.'
-        },
-        {
-          id: 'IDT-14',
-          code: 'IDT-14',
-          name: 'Italian Tie Capri',
-          category: 'Italian Ties',
-          image: './images/image2.png',
-          images: ['./images/image2.png', './images/image1.png', './images/image2.png'],
-          description: 'Capri luxury collection',
-          content: 'Luxury island-inspired design with premium Italian silk.'
-        }
-      ]
-    }
-  ]);
+  // API-driven product categories with subcategories and products
+  protected categoriesWithProducts = signal<CategoryWithSubcategories[]>([]);
+  protected showProductsDialog = signal(false);
+  protected categoryToOpen = signal<string>('');
+  protected subcategoryToOpen = signal<number | null>(null);
+  protected showCustomizationDialog = signal(false);
 
-  protected currentCategoryId = signal<string>('tab-1');
+  // Track last selected category and subcategory to restore after detail dialog closes
+  private lastSelectedCategory = signal<string>('');
+  private lastSelectedSubcategory = signal<number | null>(null);
 
-  protected get currentCategory(): Category | undefined {
-    return this.categories().find(c => c.id === this.currentCategoryId());
-  }
+  // Track current product and product list for navigation
+  private currentProductList = signal<ProductFull[]>([]);
+  private currentProductIndex = signal<number>(-1);
+
+  // Computed signals for navigation state
+  protected hasNextProduct = computed(() => {
+    const index = this.currentProductIndex();
+    const list = this.currentProductList();
+    return index >= 0 && index < list.length - 1;
+  });
+
+  protected hasPreviousProduct = computed(() => {
+    const index = this.currentProductIndex();
+    return index > 0;
+  });
 
   private viewer: any = null;
 
   private panoramas: Record<string, any> = {};
+  private currentHotspot: string = '';
 
+  // Loading state
+  protected isLoading = signal(true);
+  protected loadingProgress = signal(0);
 
-  async ngAfterViewInit(): Promise<void> {
+  // Initial hotspot to load
+  private initialHotspot: string = '';
+  private readonly location = inject(Location);
 
-    try {
+  // Image quality based on device capability
+  private imageQuality: '4K' | '8K' = '8K';
 
-      await this.preloadImages();
+  constructor(private router: Router) {
+    // Detect device capability and set image quality
+    this.imageQuality = this.isOldIOSDevice() ? '4K' : '8K';
+    // Defer heavy operations
+    setTimeout(() => {
+      this.fetchCategoriesWithProducts();
+      this.setupOfflineSupport();
+    }, 100);
+  }
 
-      this.initPanoramaViewer();
+  /**
+   * Detect if the device is an old iOS device that should use 4K images
+   * Returns true for iOS devices older than iOS 15 or devices with limited GPU
+   */
+  private isOldIOSDevice(): boolean {
+    const userAgent = navigator.userAgent || navigator.vendor;
 
-      this.initTabFunctionality();
+    // Check if it's an iOS device
+    const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
 
-      this.initToggleButton();
-
-    } catch (err) {
-
-      console.error('Failed to initialize panorama viewer', err);
-
+    if (!isIOS) {
+      return false;
     }
 
+    // Extract iOS version
+    const match = userAgent.match(/OS (\d+)_(\d+)_?(\d+)?/);
+    if (match) {
+      const majorVersion = parseInt(match[1], 10);
+      // Consider iOS 14 and below as old devices
+      if (majorVersion <= 14) {
+        return true;
+      }
+    }
+
+    // Check for older device models based on screen resolution
+    const screenWidth = window.screen.width * (window.devicePixelRatio || 1);
+    const screenHeight = window.screen.height * (window.devicePixelRatio || 1);
+
+    // Devices with lower resolution should use 4K
+    // iPhone 6/7/8 and older iPads have lower resolutions
+    if (screenWidth < 1125 || screenHeight < 2436) {
+      return true;
+    }
+
+    // Check available memory if possible (experimental API)
+    const memory = (performance as any).memory;
+    if (memory && memory.jsHeapSizeLimit) {
+      // Devices with less than 2GB RAM should use 4K
+      const estimatedRAMGB = memory.jsHeapSizeLimit / (1024 * 1024 * 1024);
+      if (estimatedRAMGB < 2) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
-  private preloadImages(): Promise<void> {
-    console.log(this.imgBase, "imgBase");
-
-    const images = [
-      `${this.imgBase}images/Hotspot-01-Final.jpg`,
-      `${this.imgBase}images/Hotspot-02-Final.jpg`,
-      `${this.imgBase}images/Hotspot-03-Final.jpg`,
-      `${this.imgBase}images/Hotspot-04-Final.jpg`
-    ];
-
-    const promises = images.map(src => {
-
-      return new Promise<void>((resolve, reject) => {
-
-        const img = new Image();
-
-        img.onload = () => resolve();
-
-        img.onerror = reject;
-
-        img.src = src;
-
-      });
-
+  private setupOfflineSupport(): void {
+    // Cache all resources for offline use
+    this.offlineService.cacheAllResources().then(() => {
+      this.offlineService.getCacheStatus();
     });
 
-    return Promise.all(promises).then(() => { });
+    // Monitor network status
+    this.offlineService.onNetworkStatusChange((isOnline) => {
+      // Network status changed
+    });
+  }
+
+  private fetchCategoriesWithProducts(): void {
+    this.productService.getCategoriesWithProducts().subscribe({
+      next: async (response) => {
+        if (response.success && response.data?.categories) {
+          this.categoriesWithProducts.set(response.data.categories);
+
+          // Cache categories to IndexedDB
+          await this.indexedDBService.saveCategories(response.data.categories);
+
+          // Cache all product images in background
+          this.cacheAllProductImages(response.data.categories);
+        }
+      },
+      error: async (err) => {
+        // If offline, try to load from IndexedDB
+        const cachedCategories = await this.indexedDBService.getCategories();
+        if (cachedCategories && cachedCategories.length > 0) {
+          this.categoriesWithProducts.set(cachedCategories);
+        }
+      }
+    });
+  }
+
+  private cacheAllProductImages(categories: CategoryWithSubcategories[]): void {
+    // Cache product images in background
+    categories.forEach(category => {
+      if (category.subcategories) {
+        category.subcategories.forEach(subcategory => {
+          if (subcategory.products) {
+            subcategory.products.forEach(product => {
+              if (product.imageUrls && product.imageUrls.length > 0) {
+                product.imageUrls.forEach(imageUrl => {
+                  this.indexedDBService.cacheImage(imageUrl).catch(err => {
+                    // Silently fail - image will be loaded from network when needed
+                  });
+                });
+              }
+            });
+          }
+        });
+      }
+    });
+  }
+
+  protected openProductsDialog(categoryIdName?: string, subcategoryId?: number): void {
+    if (categoryIdName) {
+      this.categoryToOpen.set(categoryIdName);
+    }
+    if (subcategoryId) {
+      this.subcategoryToOpen.set(subcategoryId);
+    }
+    this.showProductsDialog.set(true);
+  }
+
+  protected closeProductsDialog(): void {
+    this.showProductsDialog.set(false);
+    this.categoryToOpen.set(''); // Reset category on close
+    this.subcategoryToOpen.set(null); // Reset subcategory on close
+  }
+
+  protected onCategoryProcessed(): void {
+    // Clear categoryToOpen and subcategoryToOpen after they have been processed by the dialog
+    this.categoryToOpen.set('');
+    this.subcategoryToOpen.set(null);
+  }
+
+  protected async onProductSelected(product: ProductFull): Promise<void> {
+    // Find the category and subcategory that contains this product
+    const categories = this.categoriesWithProducts();
+    let foundCategoryIdName = '';
+    let foundSubcategoryId: number | null = null;
+    let productList: ProductFull[] = [];
+
+    for (const category of categories) {
+      if (category.subcategories) {
+        for (const subcategory of category.subcategories) {
+          if (subcategory.products && subcategory.products.some(p => p.id === product.id)) {
+            foundCategoryIdName = category.id_name;
+            foundSubcategoryId = subcategory.id;
+            productList = subcategory.products;
+            break;
+          }
+        }
+        if (foundCategoryIdName) break;
+      }
+    }
+
+    // Store the category and subcategory info before opening detail dialog
+    this.lastSelectedCategory.set(foundCategoryIdName);
+    this.lastSelectedSubcategory.set(foundSubcategoryId);
+
+    // Store product list and current index
+    this.currentProductList.set(productList);
+    const productIndex = productList.findIndex(p => p.id === product.id);
+    this.currentProductIndex.set(productIndex);
+
+    // Load product detail
+    await this.loadProductDetail(product);
+    this.showDialog.set(true);
+  }
+  async ngAfterViewInit(): Promise<void> {
+    // Check for query parameter to load specific hotspot
+    this.route.queryParams.subscribe(params => {
+      if (params['hotspot']) {
+        this.initialHotspot = params['hotspot'];
+      }
+    });
+
+    // Defer initialization to avoid blocking UI
+    setTimeout(async () => {
+      try {
+        this.loadingProgress.set(20);
+        await this.preloadImages();
+
+        this.loadingProgress.set(50);
+        // 🔹 Load PANOLENS viewer
+        this.initPanoramaViewer();
+
+        this.loadingProgress.set(80);
+        this.initTabFunctionality();
+        this.initToggleButton();
+
+        this.loadingProgress.set(100);
+        // Loader will be hidden when panorama loads via load event listener
+        // The load event listener is added in initPanoramaViewer()
+      } catch (err) {
+        this.isLoading.set(false);
+      }
+    }, 200);
 
   }
 
-  private initPanoramaViewer(): void {
+
+  private async preloadImages(): Promise<void> {
+    const images = [
+      `${this.imgBase}images/Hotspot-02-${this.imageQuality}.jpg`,
+      `${this.imgBase}images/Hotspot-03-${this.imageQuality}.jpg`,
+      // Preload all UI images
+      `${this.imgBase}images/tp.png`,
+      `${this.imgBase}images/customtp.png`,
+      `${this.imgBase}images/navigation.png`
+    ];
+
+    let loadedCount = 0;
+    const totalAssets = images.length + 1; // +1 for video
+
+    const promises = images.map(async (src) => {
+      try {
+        // Try to get from IndexedDB first
+        const cachedImage = await this.indexedDBService.getCachedImage(src);
+
+        if (cachedImage) {
+          // Use cached version
+          loadedCount++;
+          this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
+        } else if (navigator.onLine) {
+          // Load from network and cache
+          await new Promise<void>((resolve) => {
+            const img = new Image();
+            img.onload = async () => {
+              await this.indexedDBService.cacheImage(src);
+              loadedCount++;
+              this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
+              resolve();
+            };
+            img.onerror = () => {
+              loadedCount++;
+              this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
+              resolve();
+            };
+            img.src = src;
+          });
+        }
+      } catch (error) {
+        loadedCount++;
+        this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
+      }
+    });
+
+    // Preload video separately
+    const videoPromise = this.preloadVideo(`${this.imgBase}images/Hotspot-01-${this.imageQuality}.mp4`, () => {
+      loadedCount++;
+      this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
+    });
+
+    await Promise.all([...promises, videoPromise]);
+  }
+
+  private preloadVideo(src: string, onProgress?: () => void): Promise<void> {
+    return new Promise<void>((resolve) => {
+      const video = document.createElement('video');
+      video.preload = 'auto';
+      video.muted = true;
+
+      video.addEventListener('canplaythrough', () => {
+        if (onProgress) onProgress();
+        resolve();
+      }, { once: true });
+
+      video.addEventListener('error', () => {
+        if (onProgress) onProgress();
+        resolve(); // Don't reject, just continue
+      }, { once: true });
+
+      video.src = src;
+      video.load();
+    });
+  }
+
+  private async initPanoramaViewer(): Promise<void> {
 
     const container = document.getElementById('viewer-container');
 
     if (!container) return;
 
+    container.style.backgroundImage = `url(${this.imgBase}images/Hotspot-04-${this.imageQuality}.mp4)`;
+    container.style.backgroundSize = 'cover';
+    container.style.backgroundPosition = 'center';
+    container.style.backgroundRepeat = 'no-repeat';
+
     this.viewer = new (PANOLENS as any).Viewer({
       container,
       autoRotate: false,
-      controlBar: false
+      controlBar: false,
+      autoHideInfospot: false,
+      output: 'console',
+      enableReticle: false
     });
 
-    // 1️⃣ Create all panoramas
+    // Enable mouse wheel zoom with limits
+    const controls = (this.viewer as any).OrbitControls || (this.viewer as any).controls;
+    if (controls) {
+      controls.enableZoom = true;
+      controls.minFov = 40;  // minimum zoom-in (lower = more zoom in)
+      controls.maxFov = 70;  // maximum zoom-out (higher = further out)
+      controls.zoomSpeed = 0.8;
+    }
 
-    this.panoramas = {
-      Hotspot01: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-01-Final.jpg`),
-      Hotspot02: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-02-Final.jpg`),
-      Hotspot03: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-03-Final.jpg`),
-      Hotspot04: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-04-Final.jpg`)
+    // 1️⃣ Create all panoramas
+    const videoOptions = {
+      autoplay: true,
+      muted: true,
+      loop: true,
+      playsinline: true,
+      crossOrigin: 'anonymous'
     };
 
+    // Create panoramas with error handling
+    try {
+      this.panoramas = {
+        Hotspot01: new (PANOLENS as any).VideoPanorama(`${this.imgBase}images/Hotspot-01-${this.imageQuality}.mp4`, videoOptions),
+        Hotspot02: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-02-${this.imageQuality}.jpg`),
+        Hotspot03: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-03-${this.imageQuality}.jpg`),
+        Hotspot04: new (PANOLENS as any).VideoPanorama(`${this.imgBase}images/Hotspot-04-${this.imageQuality}.mp4`, videoOptions)
+      };
+
+      // Add error listeners to each panorama
+      Object.keys(this.panoramas).forEach((key) => {
+        const panorama = this.panoramas[key];
+        panorama.addEventListener('error', (err: Error) => {
+          alert(`Failed to load ${key}. Please ensure you're online for the first load, or check your cache.`);
+        });
+      });
+    } catch (error) {
+      alert('Failed to initialize panoramas. Please refresh the page.');
+      return;
+    }
+
+    // Add all panoramas to viewer first
     Object.values(this.panoramas).forEach((p: any) => this.viewer.add(p));
-    this.viewer.setPanorama(this.panoramas['Hotspot01']);
+
+    // Force load all panorama textures immediately for offline support
+    Object.keys(this.panoramas).forEach((key) => {
+      const panorama = this.panoramas[key];
+      if (panorama.material && panorama.material.map) {
+        // Force texture to load
+        panorama.material.map.needsUpdate = true;
+      }
+    });
+
+    const videoHotspots = ['Hotspot01', 'Hotspot04'];
+    const defaultHotspot = 'Hotspot04';
+
+    videoHotspots.forEach((key) => this.optimizeVideoPanorama(key));
+    this.pauseVideoPanorama('Hotspot01');
+
+    // Determine which hotspot to load (initial from query param or default)
+    const hotspotToLoad = this.initialHotspot && this.panoramas[this.initialHotspot]
+      ? this.initialHotspot
+      : defaultHotspot;
+
+    this.viewer.setPanorama(this.panoramas[hotspotToLoad]);
+    this.currentHotspot = hotspotToLoad;
+
+    this.playVideoPanorama(hotspotToLoad);
+
+    // Wait for panorama to fully load before setting orientation
+    this.panoramas[hotspotToLoad].addEventListener('load', () => {
+      this.focusLeftWall();
+      // Hide loader after panorama is loaded
+      setTimeout(() => {
+        this.isLoading.set(false);
+        // Remove query string from URL after hotspot is loaded
+        if (this.initialHotspot) {
+          this.location.replaceState('/');
+        }
+      }, 100);
+    }, { once: true });
+
     // Add event listeners to track hotspot changes
     Object.keys(this.panoramas).forEach((key) => {
       this.panoramas[key].addEventListener('enter', () => {
-        console.log(`🎯 Current Hotspot: ${key}`);
+        this.currentHotspot = key;
+        // Play the video panorama when it becomes active
+        if (videoHotspots.includes(key)) {
+          this.playVideoPanorama(key);
+        }
+      });
+
+      this.panoramas[key].addEventListener('leave', () => {
+        // Pause video panoramas when leaving so only the active one runs
+        if (videoHotspots.includes(key)) {
+          this.pauseVideoPanorama(key);
+        }
       });
     });
+    if (this.currentHotspot === 'Hotspot01') {
+      this.addNavigationArrow('Hotspot01', 'Hotspot02', 100, -100, -5000);
+      setTimeout(() => {
+        this.addNavigationArrow('Hotspot01', 'Hotspot04', -5000, 100, 100);
+      }, 100);
+    } else if (this.currentHotspot === 'Hotspot02') {
 
-    // 2️⃣ Add btn1 Infospot (button) on Hotspot01 to go to Hotspot02
-    const gotoHotspot2 = new PANOLENS.Infospot(400, PANOLENS.DataImage.Arrow);
-    // x,y,z 
-    // X Left / Right 10000 to -10000
-    // Y Up / Down +2000 / -2000
-    // Z Forward / Backward 10000 to -10000
-    gotoHotspot2.position.set(100, -100, -5000);
-    gotoHotspot2.addEventListener('click', () => this.goToPanorama('Hotspot02'));
+      this.addNavigationArrow('Hotspot02', 'Hotspot01', -5000, 100, 100);
+    } else if (this.currentHotspot === 'Hotspot03') {
 
-    this.panoramas['Hotspot01'].add(gotoHotspot2);
-
-    // 2️⃣ Add btn2 Infospot (button) on Hotspot02 to go to Hotspot01
-    const gotoHotspot4 = new PANOLENS.Infospot(400, PANOLENS.DataImage.Arrow);
-    // x,y,z 
-    // X Left / Right 10000 to -10000
-    // Y Up / Down +2000 / -2000
-    // Z Forward / Backward 10000 to -10000
-    gotoHotspot4.position.set(-5000, 100, 500);
-    gotoHotspot4.addEventListener('click', () => this.goToPanorama('Hotspot04'));
-
-    this.panoramas['Hotspot01'].add(gotoHotspot4);
-    Object.values(this.panoramas).forEach((p: any) => this.viewer.add(p));
-    this.viewer.setPanorama(this.panoramas['Hotspot01']);
-
-    // 2️⃣ Add btn2 Infospot (button) on Hotspot02 to go to Hotspot01
-    const gotoHotspot1 = new PANOLENS.Infospot(400, PANOLENS.DataImage.Arrow);
-    // x,y,z 
-    // X Left / Right 10000 to -10000
-    // Y Up / Down +2000 / -2000
-    // Z Forward / Backward 10000 to -10000
-    gotoHotspot1.position.set(-5000, 100, 500);
-    gotoHotspot1.addEventListener('click', () => this.goToPanorama('Hotspot01'));
-
-    this.panoramas['Hotspot02'].add(gotoHotspot1);
-
-
-
-
-
-    // 2️⃣ Add btn4 Infospot (button) on Hotspot02 to go to Hotspot01
-    const gotoHotspot1a = new PANOLENS.Infospot(400, PANOLENS.DataImage.Arrow);
-    // x,y,z 
-    // X Left / Right 10000 to -10000
-    // Y Up / Down +2000 / -2000
-    // Z Forward / Backward 10000 to -10000
-    gotoHotspot1a.position.set(-5000, 100, 500);
-    gotoHotspot1a.addEventListener('click', () => this.goToPanorama('Hotspot01'));
-
-    this.panoramas['Hotspot04'].add(gotoHotspot1a);
-
-
-    // 2️⃣ Add btn5 Infospot (button) on Hotspot02 to go to Hotspot01
-    const gotoHotspot3 = new PANOLENS.Infospot(400, PANOLENS.DataImage.Arrow);
-    // x,y,z 
-    // X Left / Right 10000 to -10000
-    // Y Up / Down +2000 / -2000
-    // Z Forward / Backward 10000 to -10000
-    gotoHotspot3.position.set(100, -100, -5000);
-    gotoHotspot3.addEventListener('click', () => this.goToPanorama('Hotspot04'));
-
-    this.panoramas['Hotspot03'].add(gotoHotspot3);
+      this.addNavigationArrow('Hotspot03', 'Hotspot04', -5000, 100, -700);
+    } else {
+      await this.addNavigationArrow('Hotspot04', 'Hotspot01', -5000, 100, 100);
+      setTimeout(() => {
+        this.addNavigationArrow('Hotspot04', 'Hotspot03', 100, -100, 5000);
+      }, 100); // Delay to ensure videos are loaded
+    }
 
     // 2️⃣ Add btn6 Infospot (button) on Hotspot02 to go to Hotspot01
-    const gotoHotspota3 = new PANOLENS.Infospot(400, PANOLENS.DataImage.Arrow);
+    const customTp = new PANOLENS.Infospot(18, `${this.imgBase}images/customtp-bg.png`);
     // x,y,z 
+
+    customTp.position.set(-3, 1, 24);
+
+    customTp.addHoverText(' ', 1);
+
+    customTp.element.id = "customBox1";
+    customTp.addEventListener('click', () => {
+      this.openCustomizationDialog();
+    });
+
+
+    this.panoramas['Hotspot02'].add(customTp);
+
+
+
+    // 2️⃣ Add btn6 Infospot (button) on Hotspot02 to go to Hotspot01
+    const accessoriesBox = new PANOLENS.Infospot(16, `${this.imgBase}images/Accessories-section.png`);
+    // x,y,z 
+    accessoriesBox.position.set(14, -4, -22);
+    accessoriesBox.addHoverText(' ', 1);
+    accessoriesBox.element.id = "customBox";
+    accessoriesBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_accessories');
+    });
+
     // X Left / Right 10000 to -10000
     // Y Up / Down +2000 / -2000
     // Z Forward / Backward 10000 to -10000
-    gotoHotspota3.position.set(100, -100, 5000);
-    gotoHotspota3.addEventListener('click', () => this.goToPanorama('Hotspot03'));
+    // customtp.addEventListener('click', () => this.goToPanorama('Hotspot01'));
 
-    this.panoramas['Hotspot04'].add(gotoHotspota3);
-
+    this.panoramas['Hotspot02'].add(accessoriesBox);
 
 
-        // 2️⃣ Add btn6 Infospot (button) on Hotspot02 to go to Hotspot01
-    const backToHotspot1 = new PANOLENS.Infospot(400, PANOLENS.DataImage.Arrow);
-    // x,y,z 
-    
-    backToHotspot1.position.set(20, 2, 10);
-    
-    backToHotspot1.addHoverText('Pants', 30);
-    // X Left / Right 10000 to -10000
-    // Y Up / Down +2000 / -2000
-    // Z Forward / Backward 10000 to -10000
-    
-    backToHotspot1.element.classList.add('shirt-label');
-    backToHotspot1.element.id = "pantSection";
-    backToHotspot1.addEventListener('click', () => this.goToPanorama('Hotspot01'));
-
-    this.panoramas['Hotspot01'].add(backToHotspot1);
-    // 3️⃣ Add return button on Hotspot02 to go back to Hotspot01
+    // 2️⃣ Add vestsBox Infospot for Vest category
+    const vestsBox = new PANOLENS.Infospot(15, `${this.imgBase}images/tp.png`);
+    vestsBox.position.set(19, -3, 12);
+    vestsBox.addHoverText(' ', 1);
+    vestsBox.element.id = "infospot-vest";
+    vestsBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_vest');
+    });
+    this.panoramas['Hotspot01'].add(vestsBox);
 
 
 
-    // this.panoramas['Hotspot01'].add(shirtHotspot);
+    // 2️⃣ Add blazersBox Infospot for Vest category
+    const blazersBox = new PANOLENS.Infospot(12, `${this.imgBase}images/tpimages/Click-Blazers.png`);
+    blazersBox.position.set(17, -3, 10);
+    blazersBox.addHoverText(' ', 1);
+    blazersBox.element.id = "infospot-blazer";
+    blazersBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_jackets');
+    });
+    this.panoramas['Hotspot04'].add(blazersBox);
+
+    // 2️⃣ Add overcoatsBox Infospot for Overcoats Ladies category
+    const overcoatsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Jackets.png`);
+    overcoatsBox.position.set(17, -3, -12);
+    overcoatsBox.addHoverText(' ', 1);
+    overcoatsBox.element.id = "infospot-overcoat";
+    overcoatsBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_ladies', 64); // Open Overcoats Ladies subcategory
+    });
+    this.panoramas['Hotspot04'].add(overcoatsBox);
+
+
+
+    // 2️⃣ Add collorsBox Infospot for Collar & Cuffs (Accessories category)
+    const collorsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Collar-and-Cuffs.png`);
+    collorsBox.position.set(-1, -1, -15);
+    collorsBox.addHoverText(' ', 1);
+    collorsBox.element.id = "infospot-collors";
+    collorsBox.addEventListener('click', () => {
+      // Pass the subcategory id for Collar & Felts (check console for actual id)
+      this.openProductsDialog('cat_accessories', 48); // Update with correct subcategory id
+    });
+    this.panoramas['Hotspot02'].add(collorsBox);
+    // 2️⃣ Add collorsBox Infospot for Collar & Cuffs (Accessories category)
+    const liningBox = new PANOLENS.Infospot(11, `${this.imgBase}images/tpimages/Click-Lining.png`);
+    liningBox.position.set(-10, -2, -14);
+    liningBox.addHoverText(' ', 1);
+    liningBox.element.id = "infospot-lining";
+    liningBox.addEventListener('click', () => {
+      // Pass the subcategory id for Collar & Felts (check console for actual id)
+      this.openProductsDialog('cat_lining', 24); // Update with correct subcategory id
+    });
+    this.panoramas['Hotspot02'].add(liningBox);
+
+    // 2️⃣ Add trousersBox Infospot for Vest category
+    const trousersBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Trousers.png`);
+    trousersBox.position.set(11, -2, 7);
+    trousersBox.addHoverText(' ', 1);
+    trousersBox.element.id = "infospot-trousers";
+    trousersBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_trousers');
+    });
+    this.panoramas['Hotspot02'].add(trousersBox);
+
+    // 2️⃣ Add tiesBox Infospot for Vest category
+    const tiesBox = new PANOLENS.Infospot(4, `${this.imgBase}images/tpimages/Click-Ties.png`);
+    tiesBox.position.set(11, 0, 0.7);
+    tiesBox.addHoverText(' ', 1);
+    tiesBox.element.id = "infospot-ties";
+    tiesBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_ties');
+    });
+    this.panoramas['Hotspot02'].add(tiesBox);
+    // 2️⃣ Add tiesBox Infospot for Vest category
+    const suitsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Suits.png`);
+    suitsBox.position.set(11, -1.5, -5);
+    suitsBox.addHoverText(' ', 1);
+    suitsBox.element.id = "infospot-suits";
+    suitsBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_suits');
+    });
+    this.panoramas['Hotspot03'].add(suitsBox);
+
+    // 2️⃣ Add jacketBox Infospot for Vest category
+    const jacketBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-jackets.png`);
+    jacketBox.position.set(10, -1.6, 6);
+    jacketBox.addHoverText(' ', 1);
+    jacketBox.element.id = "infospot-jackets";
+    jacketBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_jackets');
+    });
+    this.panoramas['Hotspot03'].add(jacketBox);
+
+    // 2️⃣ Add buttonsBox Infospot for Vest category
+    const buttonsBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-Buttons.png`);
+    buttonsBox.position.set(-6, -3, 12);
+    buttonsBox.addHoverText(' ', 1);
+    buttonsBox.element.id = "infospot-buttons";
+    buttonsBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_buttons');
+    });
+    this.panoramas['Hotspot03'].add(buttonsBox);
+
+
+    // 2️⃣ Add shirtsBox Infospot for Vest category
+    const shirtsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Shirts.png`);
+    shirtsBox.position.set(11, -1, -6);
+    shirtsBox.addHoverText(' ', 1);
+    shirtsBox.element.id = "infospot-shirts";
+    shirtsBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_shirts');
+    });
+    this.panoramas['Hotspot02'].add(shirtsBox);
+    // 3️⃣ Add bmbJack Infospot for another category
+    const bmbJack = new PANOLENS.Infospot(14, `${this.imgBase}images/JackTp.png`);
+    bmbJack.position.set(19, -3, -9);
+    bmbJack.addHoverText(' ', 1);
+    bmbJack.element.id = "infospot-jacket";
+    bmbJack.addEventListener('click', () => {
+      this.openProductsDialog('cat_bomber_jacket');
+    });
+    this.panoramas['Hotspot01'].add(bmbJack);
+
     this.updateHoverCirclePosition(container);
     this.setupPopupAndButton();
+
   }
 
   private updateHoverCirclePosition(container: HTMLElement | null): void {
@@ -526,21 +667,118 @@ export class Showroom implements AfterViewInit {
       });
       container.addEventListener('mouseleave', () => (hoverCircle.style.display = 'none'));
     }
-
   }
 
+  /**
+   * Optimize video panorama for better performance
+   */
+  private optimizeVideoPanorama(hotspotKey: string): void {
+    const panorama = this.panoramas[hotspotKey];
+    if (!panorama || !panorama.videoElement) return;
+
+    const video = panorama.videoElement;
+
+    // Performance optimizations
+    video.setAttribute('webkit-playsinline', 'true');
+    video.setAttribute('playsinline', 'true');
+    video.preload = 'auto';
+
+    // Reduce video quality if needed for better FPS
+    // This forces the browser to optimize rendering
+    video.style.imageRendering = 'optimizeSpeed';
+  }
+
+  /**
+   * Play video panorama
+   */
+  private playVideoPanorama(hotspotKey: string): void {
+    const panorama = this.panoramas[hotspotKey];
+    if (!panorama || !panorama.videoElement) return;
+
+    panorama.videoElement.play().catch((err: Error) => { });
+  }
+
+  /**
+   * Pause video panorama to save resources
+   */
+  private pauseVideoPanorama(hotspotKey: string): void {
+    const panorama = this.panoramas[hotspotKey];
+    if (!panorama || !panorama.videoElement) return;
+
+    panorama.videoElement.pause();
+  }
+
+  /**
+   * Add a navigation arrow infospot from one hotspot to another
+   * @param fromHotspot - The hotspot to add the arrow to
+   * @param toHotspot - The destination hotspot
+   * @param x - X position (-10000 to 10000, Left/Right)
+   * @param y - Y position (-2000 to 2000, Up/Down)
+   * @param z - Z position (-10000 to 10000, Forward/Backward)
+   */
+  private async addNavigationArrow(
+    fromHotspot: string,
+    toHotspot: string,
+    x: number,
+    y: number,
+    z: number
+  ): Promise<void> {
+    if (!this.panoramas[fromHotspot]) {
+      console.warn(`Navigation arrow not added: Panorama "${fromHotspot}" not found`);
+      return;
+    }
+
+    const arrow = new PANOLENS.Infospot(400, `${this.imgBase}images/navigation.png`);
+    arrow.position.set(x, y, z);
+    arrow.addEventListener('click', () => this.goToPanorama(toHotspot));
+    this.panoramas[fromHotspot].add(arrow);
+
+    // Wait for next frame to ensure arrow is properly rendered
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    console.log(`✓ Navigation arrow added:`, {
+      from: fromHotspot,
+      to: toHotspot,
+      position: { x, y, z },
+      visible: arrow.visible,
+      element: arrow.element
+    });
+  }
+
+
+
   private goToPanorama(hotspot: string): void {
+    console.log(hotspot);
+    if (hotspot === 'Hotspot01') {
+      // No need to navigate if already on the target hotspot
+      this.addNavigationArrow('Hotspot01', 'Hotspot02', 100, -100, -5000);
+      this.addNavigationArrow('Hotspot01', 'Hotspot04', -5000, 100, 100);
+    } else if (hotspot === 'Hotspot02') {
+
+      this.addNavigationArrow('Hotspot02', 'Hotspot01', -5000, 100, 100);
+    } else if (hotspot === 'Hotspot03') {
+
+      this.addNavigationArrow('Hotspot03', 'Hotspot04', -5000, 100, -700);
+    }
     const container = document.getElementById('viewer-container');
     if (!container || !this.viewer || !this.panoramas[hotspot]) return;
-
-    console.log(`🚀 Navigating to: ${hotspot}`);
 
     // Add fade-out class
     container.classList.add('fade-out');
 
     // Wait for fade-out to complete (500ms) before switching panorama
     setTimeout(() => {
-      this.viewer.setPanorama(this.panoramas[hotspot]);
+      const targetPanorama = this.panoramas[hotspot];
+
+      // Ensure panorama is loaded before switching
+
+      this.viewer.setPanorama(targetPanorama);
+      this.currentHotspot = hotspot;
+
+      // Wait for panorama to fully load before setting orientation
+      setTimeout(() => {
+        this.focusLeftWall();
+      }, 300);
 
       // Add fade-in effect after changing panorama
       container.classList.remove('fade-out');
@@ -551,68 +789,87 @@ export class Showroom implements AfterViewInit {
     }, 250);
   }
 
+  private focusLeftWall(degree = -90.6): void {
+    if (!this.viewer || !this.viewer.camera) return;
+
+    const camera = this.viewer.camera;
+    const controls = this.viewer.OrbitControls || this.viewer.controls;
+
+    if (!controls) return;
+
+    // Convert degrees to radians
+    const targetAzimuth = (degree * Math.PI) / 180;
+
+    // For PANOLENS, we need to work with spherical coordinates
+    // The camera looks at the center from a distance
+    const radius = 1;
+    const theta = Math.PI / 2; // vertical angle (0 = top, PI = bottom, PI/2 = middle)
+    const phi = targetAzimuth + Math.PI; // horizontal angle
+
+    // Calculate camera position using spherical coordinates
+    camera.position.x = radius * Math.sin(theta) * Math.sin(phi);
+    camera.position.y = radius * Math.cos(theta);
+    camera.position.z = radius * Math.sin(theta) * Math.cos(phi);
+
+    // Make camera look at center
+    camera.lookAt(0, 0, 0);
+
+    // Update controls target to center
+    controls.target.set(0, 0, 0);
+
+    // Disable auto-rotate
+    controls.autoRotate = false;
+
+    // Force update
+    controls.update();
+  }
+
+
+
   private setupPopupAndButton(): void {
-    const popup = document.getElementById('popup');
-    const showButton = document.getElementById('pantSection');
-    if (showButton) {
-      showButton.style.display = 'none';
-    }
+    // List of all infospot IDs to manage
+    const infospotIds = ['infospot-vest', 'infospot-jacket'];
 
+    // Initially hide all infospots
+    infospotIds.forEach(id => {
+      const button = document.getElementById(id);
+      if (button) {
+        button.style.display = 'none';
+      }
+    });
+
+    // Show infospots when entering Hotspot01
     this.panoramas['Hotspot01'].addEventListener('enter', () => {
-      const newShowButton = document.getElementById('pantSection');
-      if (newShowButton) {
-        newShowButton.style.display = 'block';
-      }
+      infospotIds.forEach(id => {
+        const button = document.getElementById(id);
+        if (button) {
+          button.style.display = 'block';
+        }
+      });
     });
 
+    // Hide infospots and close dialog when leaving Hotspot01
     this.panoramas['Hotspot01'].addEventListener('leave', () => {
+      infospotIds.forEach(id => {
+        const button = document.getElementById(id);
+        if (button) {
+          button.style.display = 'none';
+        }
+      });
 
-      const newShowButton = document.getElementById('pantSection');
-
-      if (newShowButton) {
-
-        newShowButton.style.display = 'none';
-
-      }
-
-      if (popup) popup.style.display = 'none';
-
+      // Close dialog when leaving hotspot
+      this.showProductsDialog.set(false);
     });
 
+    // Hide infospots when entering other hotspots
     ['Hotspot02', 'Hotspot03', 'Hotspot04'].forEach(key => {
-
       this.panoramas[key].addEventListener('enter', () => {
-
-        const newShowButton = document.getElementById('pantSection');
-
-        if (newShowButton) newShowButton.style.display = 'none';
-
+        infospotIds.forEach(id => {
+          const button = document.getElementById(id);
+          if (button) button.style.display = 'none';
+        });
       });
-
     });
-
-    if (showButton) {
-
-      showButton.addEventListener('click', () => {
-
-        if (popup) popup.style.display = 'block';
-
-      });
-
-    }
-
-    if (popup) {
-
-      const close = popup.querySelector('.close');
-
-      if (close) {
-
-        close.addEventListener('click', () => (popup.style.display = 'none'));
-
-      }
-
-    }
-
   }
 
   // Tab functionality (converted from jQuery)
@@ -625,8 +882,7 @@ export class Showroom implements AfterViewInit {
 
         if (!tabId) return;
 
-        // Update the current category signal
-        this.currentCategoryId.set(tabId);
+        // Tab click functionality - can be extended if needed
       });
     });
   }
@@ -642,13 +898,21 @@ export class Showroom implements AfterViewInit {
     }
   }
 
-  protected openProductDialog(product: Product): void {
+  protected async openProductDialog(product: ProductFull): Promise<void> {
+    // Get cached images or use original URLs
+    const images = await Promise.all(
+      product.imageUrls.map(async (url) => {
+        const cached = await this.indexedDBService.getCachedImage(url);
+        return cached || url;
+      })
+    );
+
     const productDetail: ProductDetail = {
-      productCode: product.code,
-      productId: product.id,
+      productCode: product.id_name,
+      sku: product.sku,
       description: product.description,
-      content: product.content,
-      images: product.images
+      content: product.description,
+      images: images
     };
     this.productData.set(productDetail);
     this.showDialog.set(true);
@@ -656,6 +920,65 @@ export class Showroom implements AfterViewInit {
 
   protected closeProductDialog(): void {
     this.showDialog.set(false);
+
+    // Restore previously selected category and subcategory
+    const categoryIdName = this.lastSelectedCategory();
+    const subcategoryId = this.lastSelectedSubcategory();
+
+    if (categoryIdName) {
+      this.categoryToOpen.set(categoryIdName);
+      this.subcategoryToOpen.set(subcategoryId);
+      // Reopen products dialog with the stored category and subcategory
+      this.showProductsDialog.set(true);
+    }
+  }
+
+  protected async onNextProduct(): Promise<void> {
+    if (this.hasNextProduct()) {
+      const newIndex = this.currentProductIndex() + 1;
+      this.currentProductIndex.set(newIndex);
+      const nextProduct = this.currentProductList()[newIndex];
+      await this.loadProductDetail(nextProduct);
+    }
+  }
+
+  protected async onPreviousProduct(): Promise<void> {
+    if (this.hasPreviousProduct()) {
+      const newIndex = this.currentProductIndex() - 1;
+      this.currentProductIndex.set(newIndex);
+      const previousProduct = this.currentProductList()[newIndex];
+      await this.loadProductDetail(previousProduct);
+    }
+  }
+
+  private async loadProductDetail(product: ProductFull): Promise<void> {
+    // Get cached images or use original URLs
+    const images = await Promise.all(
+      product.imageUrls.map(async (url) => {
+        const cached = await this.indexedDBService.getCachedImage(url);
+        return cached || url;
+      })
+    );
+
+    const productDetail: ProductDetail = {
+      productCode: product.id_name,
+      sku: product.sku,
+      description: product.description,
+      content: product.description,
+      images: images,
+      name: product.name,
+      price: product.price,
+      stockStatus: product.stock_status
+    };
+    this.productData.set(productDetail);
+  }
+
+  protected openCustomizationDialog(): void {
+    this.showCustomizationDialog.set(true);
+  }
+
+  protected closeCustomizationDialog(): void {
+    this.showCustomizationDialog.set(false);
   }
 
 }

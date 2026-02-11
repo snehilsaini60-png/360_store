@@ -1,12 +1,5 @@
-import { Component, output, input } from '@angular/core';
-
-export interface ProductDetail {
-  productCode: string;
-  productId: string;
-  description: string;
-  content: string;
-  images: string[];
-}
+import { Component, output, input, signal } from '@angular/core';
+import { ProductDetail } from '../../models/product-detail.model';
 
 @Component({
   selector: 'app-detail-dialog',
@@ -16,25 +9,25 @@ export interface ProductDetail {
 })
 export class DetailDialog {
   // Input for product data
-  product = input<ProductDetail>({
-    productCode: 'SDT - 01',
-    productId: 'EK345375',
-    description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    images: [
-      './images/show-image.png',
-      './images/part1.png',
-      './images/part2.png',
-      './images/part3.png',
-      './images/part2.png'
-    ]
-  });
+  product = input.required<ProductDetail>();
+  hasNextProduct = input<boolean>(false);
+  hasPreviousProduct = input<boolean>(false);
 
   // Output event for closing dialog
   close = output<void>();
+  nextProduct = output<void>();
+  previousProduct = output<void>();
 
   // Current image tracking
   currentIndex = 0;
+
+  // Zoom modal state
+  showZoomModal = signal(false);
+  zoomLevel = signal(1);
+  zoomTransform = signal({ x: 0, y: 0 });
+  private isDragging = false;
+  private startPos = { x: 0, y: 0 };
+  private currentPos = { x: 0, y: 0 };
 
   // Computed properties
   get images(): string[] {
@@ -49,8 +42,8 @@ export class DetailDialog {
     return this.product().productCode;
   }
 
-  get productId(): string {
-    return this.product().productId;
+  get sku(): string|null {
+    return this.product().sku;
   }
 
   get description(): string {
@@ -59,6 +52,18 @@ export class DetailDialog {
 
   get content(): string {
     return this.product().content;
+  }
+
+  get name(): string {
+    return this.product().name || '';
+  }
+
+  get price(): string {
+    return this.product().price || 'N/A';
+  }
+
+  get stockStatus(): string {
+    return this.product().stockStatus || '';
   }
 
   // Navigate to next image
@@ -80,4 +85,64 @@ export class DetailDialog {
   closeDialog(): void {
     this.close.emit();
   }
+
+  // Navigate to next product
+  goToNextProduct(): void {
+    this.nextProduct.emit();
+  }
+
+  // Navigate to previous product
+  goToPreviousProduct(): void {
+    this.previousProduct.emit();
+  }
+
+  // Open zoom modal
+  openZoomModal(): void {
+    this.showZoomModal.set(true);
+    this.zoomLevel.set(1);
+    this.zoomTransform.set({ x: 0, y: 0 });
+  }
+
+  // Close zoom modal
+  closeZoomModal(): void {
+    this.showZoomModal.set(false);
+    this.zoomLevel.set(1);
+    this.zoomTransform.set({ x: 0, y: 0 });
+  }
+
+  // Handle wheel zoom
+  onWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const delta = event.deltaY > 0 ? -0.1 : 0.1;
+    const newZoom = Math.max(0.5, Math.min(5, this.zoomLevel() + delta));
+    this.zoomLevel.set(newZoom);
+  }
+
+  // Handle mouse down for panning
+  onMouseDown(event: MouseEvent): void {
+    if (this.zoomLevel() > 1) {
+      this.isDragging = true;
+      this.startPos = {
+        x: event.clientX - this.currentPos.x,
+        y: event.clientY - this.currentPos.y
+      };
+    }
+  }
+
+  // Handle mouse move for panning
+  onMouseMove(event: MouseEvent): void {
+    if (this.isDragging) {
+      this.currentPos = {
+        x: event.clientX - this.startPos.x,
+        y: event.clientY - this.startPos.y
+      };
+      this.zoomTransform.set(this.currentPos);
+    }
+  }
+
+  // Handle mouse up
+  onMouseUp(): void {
+    this.isDragging = false;
+  }
+
 }

@@ -1,1 +1,9 @@
+@if (loadingService.isLoading()) {
+<div class="global-loading-overlay">
+  <div class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+</div>
+}
 <router-outlet></router-outlet>

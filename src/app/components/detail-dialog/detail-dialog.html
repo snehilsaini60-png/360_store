@@ -1,55 +1,100 @@
-<div class="dialog-overlay" (click)="closeDialog()">
+<div class="dialog-overlay" (click)="closeDialog()" [class.hide-behind-zoom]="showZoomModal()">
   <section (click)="$event.stopPropagation()">
     <div class="main-part main-part2">
       <div class="cancle-section">
-         <button  (click)="closeDialog()" class="close close-btn-part cancle-part2" aria-label="Close popup"> <svg style="margin-left: -8px;"
-          xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg"
-          viewBox="0 0 16 16">
-          <path
-            d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
-        </svg>
-      </button>
+        <button (click)="closeDialog()" class="close close-btn-part cancle-part2" aria-label="Close popup">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-lg"
+            viewBox="0 0 16 16">
+            <path
+              d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+          </svg>
+        </button>
       </div>
+
+      <!-- Product Navigation Buttons -->
+
       <div class="container">
         <div class="row">
-          <div class="col-xxl-8 col-xl-8 col-lg-9">
+          <div class="col-xxl-8 col-xl-8 col-lg-8 col-md-8 col-sm-8">
             <div class="image-section">
               <div class="main-image-box">
-                <i class="bi bi-chevron-left arrow left" (click)="previousImage()"></i>
-                <img
-                  [src]="currentImage"
-                  alt="Product"
-                />
-                <i class="bi bi-chevron-right arrow right" (click)="nextImage()"></i>
+                <svg (click)="previousImage()" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                  fill="currentColor" class="bi bi-chevron-left left01" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd"
+                    d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                </svg>
+
+                <img [src]="currentImage" alt="Product" (click)="openZoomModal()" />
+
+                <svg (click)="nextImage()" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                  class="bi bi-chevron-right right01" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd"
+                    d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+                </svg>
+
                 <div class="icons">
-                  <i class="bi bi-heart"></i>
-                  <i class="bi bi-share"></i>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-heart"
+                    viewBox="0 0 16 16">
+                    <path
+                      d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143q.09.083.176.171a3 3 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15" />
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-share"
+                    viewBox="0 0 16 16">
+                    <path
+                      d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5m-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3" />
+                  </svg>
                 </div>
               </div>
               <div class="thumbs">
                 @for (image of images; track $index) {
-                  <img
-                    [src]="image"
-                    [class.active]="currentIndex === $index"
-                    [alt]="'thumb' + ($index + 1)"
-                    (click)="selectImage($index)"
-                  />
+                <img [src]="image" [class.active]="currentIndex === $index" [alt]="'thumb' + ($index + 1)"
+                  (click)="selectImage($index)" />
                 }
               </div>
             </div>
           </div>
-          <div class="col-xxl-4 col-xl-4 col-lg-3">
+          <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-4">
             <div class="info-section">
-              <h2>{{ productCode }}</h2>
-              <p><span class="bold">Product Code :</span> {{ productId }}</p>
+              <h2>{{ name || productCode }}</h2>
+              @if (sku != null) {
+              <p><span class="bold">Product Code :</span> {{ sku }}</p>
+              }
+
               <p>
-                <span class="bold">Description :</span><br>
+                <span class="bold">Description :</span><br />
                 {{ description }}
               </p>
+              @if (content && content !== description) {
               <p>
-                <span class="bold">Content :</span><br>
+                <span class="bold">Content :</span><br />
                 {{ content }}
               </p>
+              }
+            </div>
+            <div class="product-navigation">
+              @if (hasPreviousProduct()) {
+              <button (click)="goToPreviousProduct()" class="nav-btn prev-btn" aria-label="Previous product"
+                title="Previous product">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd"
+                    d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                </svg>
+                <span>Previous</span>
+              </button>
+              }
+              @if (hasNextProduct()) {
+                <div class="next-block">
+                  <button (click)="goToNextProduct()" class="nav-btn next-btn" aria-label="Next product"
+                    title="Next product">
+                    <span>Next</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                      <path fill-rule="evenodd"
+                        d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+                    </svg>
+                  </button>
+
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -57,3 +102,42 @@
     </div>
   </section>
 </div>
+
+<!-- Zoom Modal -->
+@if (showZoomModal()) {
+<div class="zoom-modal-overlay" (click)="closeZoomModal()">
+  <div class="zoom-modal-content" (click)="$event.stopPropagation()">
+    <button class="zoom-close-btn" (click)="closeZoomModal()" aria-label="Close zoom">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+        <path
+          d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+      </svg>
+    </button>
+
+    <div class="zoom-image-container" (wheel)="onWheel($event)" (mousedown)="onMouseDown($event)"
+      (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()">
+      <div class="main-image-box2">
+        <svg (click)="previousImage()" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+          class="bi bi-chevron-left left01 left02" viewBox="0 0 16 16">
+          <path fill-rule="evenodd"
+            d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+        </svg>
+        <svg (click)="nextImage()" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+          class="bi bi-chevron-right right01 right02" viewBox="0 0 16 16">
+          <path fill-rule="evenodd"
+            d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+        </svg>
+      </div>
+      <img [src]="currentImage" [style.transform]="
+            'translate(-50%, -50%) translate(' +
+            zoomTransform().x +
+            'px, ' +
+            zoomTransform().y +
+            'px) scale(' +
+            zoomLevel() +
+            ')'
+          " [style.cursor]="zoomLevel() > 1 ? 'move' : 'default'" alt="Zoomed product" draggable="false" />
+    </div>
+  </div>
+</div>
+}

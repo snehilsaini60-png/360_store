@@ -1,0 +1,47 @@
+
+
+<div class="login-bg">
+
+<div class="parent">
+  <div class="login-contenor block">
+    <div class="logo">
+      <img src="images/Logo.png" alt="Logo" />
+    </div>
+
+    <form [formGroup]="loginService.form" (ngSubmit)="onSubmit()">
+      <input type="text" formControlName="username" maxlength="50"  placeholder="Email or Username" required
+        [class]="'form-control mb-4' + (loginService.form.get('username')?.invalid && (loginService.form.get('username')?.touched || loginService.form.get('username')?.dirty) ? ' is-invalid' : '')" />
+      @if (loginService.form.get('username')?.invalid && (loginService.form.get('username')?.touched || loginService.form.get('username')?.dirty)) {
+        <div class="text-danger mb-2">
+          @if (loginService.form.get('username')?.errors?.['required']) {
+            <div>Username is required.</div>
+          }
+          @if (loginService.form.get('username')?.errors?.['maxlength']) {
+            <div>Username cannot exceed 50 characters.</div>
+          }
+        </div>
+      }
+      <input type="password" formControlName="password" maxlength="50" placeholder="Password" required
+        [class]="'form-control mb-4' + (loginService.form.get('password')?.invalid && (loginService.form.get('password')?.touched || loginService.form.get('password')?.dirty) ? ' is-invalid' : '')" />
+      @if (loginService.form.get('password')?.invalid && (loginService.form.get('password')?.touched || loginService.form.get('password')?.dirty)) {
+        <div class="text-danger mb-2">
+          @if (loginService.form.get('password')?.errors?.['required']) {
+            <div>Password is required.</div>
+          }
+          @if (loginService.form.get('password')?.errors?.['maxlength']) {
+            <div>Password cannot exceed 50 characters.</div>
+          }
+        </div>
+      }
+      <div class="btn-box">
+        <button type="submit" class="btn btn-primary" [disabled]="loginService.form.invalid || loading()">{{ loading() ? 'Logging in...' : 'Login' }}</button>
+      </div>
+      @if (error()) {
+        <div class="alert alert-danger mt-2">{{ error() }}</div>
+      }
+    </form>
+  </div>
+</div>
+
+</div>
+
