@@ -1,14 +1,6 @@
 <div id="viewer-container" class="viewer-root">
-  @if (isLoading()) {
-    <div class="loading-overlay">
-      <div class="loading-content">
-        <div class="spinner"></div>
-        <h2>Loading Showroom</h2>
-        <div class="progress-bar">
-          <div class="progress-fill" [style.width.%]="loadingProgress()"></div>
-        </div>
-        <p>{{ loadingProgress() }}%</p>
-      </div>
+  @if (showSplashOverlay()) {
+    <div class="splash-overlay" [class.splash-fade-out]="splashFadeOut()">
     </div>
   }
 </div>

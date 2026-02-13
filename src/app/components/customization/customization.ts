@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { environment } from '../../../environments/environment';
 import { GarmentService } from '../../services/garment.service';
+import { ShowroomStateService } from '../../services/showroom-state.service';
 import { GarmentData, Fabric, Style } from '../../models/garment.model';
 
 @Component({
@@ -19,6 +20,7 @@ export class Customization implements AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly garmentService = inject(GarmentService);
+  private readonly showroomState = inject(ShowroomStateService);
   protected customizationType = signal<string>('shirt');
   protected garmentData = signal<GarmentData | null>(null);
   protected solidFabrics = signal<Fabric[]>([]);
@@ -76,9 +78,8 @@ export class Customization implements AfterViewInit, OnDestroy {
 
   protected goBackToShowroom(): void {
     sessionStorage.removeItem('fromCustomization');
-    this.router.navigate(['/'], {
-      queryParams: { hotspot: 'Hotspot01' }
-    });
+    this.showroomState.setPendingHotspot('Hotspot01');
+    this.router.navigate(['/']);
   }
 
   protected toggleMeshList(): void {
@@ -160,9 +161,8 @@ export class Customization implements AfterViewInit, OnDestroy {
     const handlePopState = () => {
       if (sessionStorage.getItem('fromCustomization') === 'true') {
         sessionStorage.removeItem('fromCustomization');
-        this.router.navigate(['/'], {
-          queryParams: { hotspot: 'Hotspot02' }
-        });
+        this.showroomState.setPendingHotspot('Hotspot02');
+        this.router.navigate(['/']);
       }
     };
 

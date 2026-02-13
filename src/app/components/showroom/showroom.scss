@@ -1,64 +1,19 @@
-.loading-overlay {
+.splash-overlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: url("/images/bg.jpg") no-repeat center center;
+  background-size: cover;
   z-index: 10000;
-  
-  .loading-content {
-    text-align: center;
-    color: white;
-    
-    .spinner {
-      width: 60px;
-      height: 60px;
-      border: 5px solid rgba(255, 255, 255, 0.2);
-      border-top-color: #4db8e8;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 30px;
-    }
-    
-    h2 {
-      font-size: 24px;
-      font-weight: 600;
-      margin: 0 0 20px;
-      letter-spacing: 1px;
-    }
-    
-    .progress-bar {
-      width: 300px;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 0 auto 15px;
-      
-      .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #4db8e8 0%, #3da4d4 100%);
-        border-radius: 10px;
-        transition: width 0.3s ease;
-      }
-    }
-    
-    p {
-      font-size: 16px;
-      font-weight: 500;
-      margin: 0;
-      opacity: 0.8;
-    }
-  }
-  
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+  opacity: 1;
+  transition: opacity 0.6s ease-out;
+  pointer-events: none;
+
+  &.splash-fade-out {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 

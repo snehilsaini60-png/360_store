@@ -94,6 +94,21 @@ input:focus {
 
 /* IE */
 
+.login-splash-screen {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.splash-error {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+	padding: 24px;
+	text-align: center;
+}
+
 .parent {
 	margin: 230px auto 0px;
 	width: 450px;

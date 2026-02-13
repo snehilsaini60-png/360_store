@@ -1,0 +1,23 @@
+@if (showMenu()) {
+  <div class="app-menu">
+    <button type="button" class="menu-trigger" (click)="menuOpen.set(!menuOpen())" [class.open]="menuOpen()">
+      <i class="fa-solid fa-bars"></i>
+      <span>Menu</span>
+    </button>
+    @if (menuOpen()) {
+      <div class="menu-dropdown">
+        @for (item of hotspotItems; track item.id) {
+          <button type="button" class="menu-item" [class.selected]="showroomState.currentHotspot() === item.id" (click)="navigateToHotspot(item.id)">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>{{ item.label }}</span>
+          </button>
+        }
+        <div class="menu-divider"></div>
+        <button type="button" class="menu-item menu-item-logout" (click)="onLogout()">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    }
+  </div>
+}

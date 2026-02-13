@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, signal, inject, computed } from '@angular/core';
+import { AfterViewInit, Component, signal, inject, computed, OnDestroy } from '@angular/core';
 import * as PANOLENS from 'panolens';
-import { Vector3, Quaternion } from 'three';
+import { VideoTexture } from 'three';
 import { environment } from '../../../environments/environment';
 import { DetailDialog } from '../detail-dialog/detail-dialog';
 import { CategoryWithSubcategories, ProductFull } from '../../models/product-full.model';
@@ -9,8 +9,10 @@ import { CustomizationDialogComponent } from '../customization-dialog/customizat
 import { ProductService } from '../../services/product.service';
 import { OfflineService } from '../../services/offline.service';
 import { IndexedDBService } from '../../services/indexdb.service';
-import { Router, ActivatedRoute } from '@angular/router';
-import { Location } from '@angular/common';
+import { ShowroomAssetService } from '../../services/showroom-asset.service';
+import { ShowroomStateService } from '../../services/showroom-state.service';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ProductDetail } from '../../models/product-detail.model';
 
 @Component({
@@ -20,11 +22,12 @@ import { ProductDetail } from '../../models/product-detail.model';
   imports: [DetailDialog, ProductsDialogComponent, CustomizationDialogComponent]
 })
 
-export class Showroom implements AfterViewInit {
+export class Showroom implements AfterViewInit, OnDestroy {
   private readonly productService = inject(ProductService);
   private readonly offlineService = inject(OfflineService);
   private readonly indexedDBService = inject(IndexedDBService);
-  private readonly route = inject(ActivatedRoute);
+  private readonly assetService = inject(ShowroomAssetService);
+  private readonly showroomState = inject(ShowroomStateService);
   private imgBase = environment.panoramaImageBasePath;
 
   protected showDialog = signal(false);
@@ -68,13 +71,13 @@ export class Showroom implements AfterViewInit {
   private panoramas: Record<string, any> = {};
   private currentHotspot: string = '';
 
-  // Loading state
-  protected isLoading = signal(true);
-  protected loadingProgress = signal(0);
+  // Splash overlay: same background as login, fades out when showroom is ready
+  protected showSplashOverlay = signal(true);
+  protected splashFadeOut = signal(false);
 
   // Initial hotspot to load
   private initialHotspot: string = '';
-  private readonly location = inject(Location);
+  private hotspotNavSub?: Subscription;
 
   // Image quality based on device capability
   private imageQuality: '4K' | '8K' = '8K';
@@ -249,112 +252,29 @@ export class Showroom implements AfterViewInit {
     this.showDialog.set(true);
   }
   async ngAfterViewInit(): Promise<void> {
-    // Check for query parameter to load specific hotspot
-    this.route.queryParams.subscribe(params => {
-      if (params['hotspot']) {
-        this.initialHotspot = params['hotspot'];
+    this.initialHotspot = this.showroomState.getPendingHotspot() ?? '';
+
+    this.hotspotNavSub = this.showroomState.navigateToHotspot$.subscribe(hotspot => {
+      if (this.viewer && this.panoramas[hotspot]) {
+        this.goToPanorama(hotspot);
       }
     });
 
-    // Defer initialization to avoid blocking UI
     setTimeout(async () => {
       try {
-        this.loadingProgress.set(20);
-        await this.preloadImages();
+        if (!this.assetService.isPreloaded()) {
+          await this.assetService.preloadAll(this.imageQuality);
+        }
 
-        this.loadingProgress.set(50);
-        // 🔹 Load PANOLENS viewer
         this.initPanoramaViewer();
-
-        this.loadingProgress.set(80);
         this.initTabFunctionality();
         this.initToggleButton();
-
-        this.loadingProgress.set(100);
-        // Loader will be hidden when panorama loads via load event listener
-        // The load event listener is added in initPanoramaViewer()
-      } catch (err) {
-        this.isLoading.set(false);
-      }
+      } catch { /* already handled */ }
     }, 200);
-
   }
 
-
-  private async preloadImages(): Promise<void> {
-    const images = [
-      `${this.imgBase}images/Hotspot-02-${this.imageQuality}.jpg`,
-      `${this.imgBase}images/Hotspot-03-${this.imageQuality}.jpg`,
-      // Preload all UI images
-      `${this.imgBase}images/tp.png`,
-      `${this.imgBase}images/customtp.png`,
-      `${this.imgBase}images/navigation.png`
-    ];
-
-    let loadedCount = 0;
-    const totalAssets = images.length + 1; // +1 for video
-
-    const promises = images.map(async (src) => {
-      try {
-        // Try to get from IndexedDB first
-        const cachedImage = await this.indexedDBService.getCachedImage(src);
-
-        if (cachedImage) {
-          // Use cached version
-          loadedCount++;
-          this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
-        } else if (navigator.onLine) {
-          // Load from network and cache
-          await new Promise<void>((resolve) => {
-            const img = new Image();
-            img.onload = async () => {
-              await this.indexedDBService.cacheImage(src);
-              loadedCount++;
-              this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
-              resolve();
-            };
-            img.onerror = () => {
-              loadedCount++;
-              this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
-              resolve();
-            };
-            img.src = src;
-          });
-        }
-      } catch (error) {
-        loadedCount++;
-        this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
-      }
-    });
-
-    // Preload video separately
-    const videoPromise = this.preloadVideo(`${this.imgBase}images/Hotspot-01-${this.imageQuality}.mp4`, () => {
-      loadedCount++;
-      this.loadingProgress.set(20 + (loadedCount / totalAssets) * 30);
-    });
-
-    await Promise.all([...promises, videoPromise]);
-  }
-
-  private preloadVideo(src: string, onProgress?: () => void): Promise<void> {
-    return new Promise<void>((resolve) => {
-      const video = document.createElement('video');
-      video.preload = 'auto';
-      video.muted = true;
-
-      video.addEventListener('canplaythrough', () => {
-        if (onProgress) onProgress();
-        resolve();
-      }, { once: true });
-
-      video.addEventListener('error', () => {
-        if (onProgress) onProgress();
-        resolve(); // Don't reject, just continue
-      }, { once: true });
-
-      video.src = src;
-      video.load();
-    });
+  ngOnDestroy(): void {
+    this.hotspotNavSub?.unsubscribe();
   }
 
   private async initPanoramaViewer(): Promise<void> {
@@ -433,7 +353,6 @@ export class Showroom implements AfterViewInit {
 
     videoHotspots.forEach((key) => this.optimizeVideoPanorama(key));
     this.pauseVideoPanorama('Hotspot01');
-
     // Determine which hotspot to load (initial from query param or default)
     const hotspotToLoad = this.initialHotspot && this.panoramas[this.initialHotspot]
       ? this.initialHotspot
@@ -441,26 +360,21 @@ export class Showroom implements AfterViewInit {
 
     this.viewer.setPanorama(this.panoramas[hotspotToLoad]);
     this.currentHotspot = hotspotToLoad;
+    this.showroomState.currentHotspot.set(hotspotToLoad);
 
     this.playVideoPanorama(hotspotToLoad);
 
-    // Wait for panorama to fully load before setting orientation
     this.panoramas[hotspotToLoad].addEventListener('load', () => {
       this.focusLeftWall();
-      // Hide loader after panorama is loaded
-      setTimeout(() => {
-        this.isLoading.set(false);
-        // Remove query string from URL after hotspot is loaded
-        if (this.initialHotspot) {
-          this.location.replaceState('/');
-        }
-      }, 100);
+      this.splashFadeOut.set(true);
+      setTimeout(() => this.showSplashOverlay.set(false), 600);
     }, { once: true });
 
     // Add event listeners to track hotspot changes
     Object.keys(this.panoramas).forEach((key) => {
       this.panoramas[key].addEventListener('enter', () => {
         this.currentHotspot = key;
+        this.showroomState.currentHotspot.set(key);
         // Play the video panorama when it becomes active
         if (videoHotspots.includes(key)) {
           this.playVideoPanorama(key);
@@ -511,7 +425,7 @@ export class Showroom implements AfterViewInit {
 
 
     // 2️⃣ Add btn6 Infospot (button) on Hotspot02 to go to Hotspot01
-    const accessoriesBox = new PANOLENS.Infospot(16, `${this.imgBase}images/Accessories-section.png`);
+    const accessoriesBox = new PANOLENS.Infospot(16, `${this.imgBase}images/Accessories-section.png`, false);
     // x,y,z 
     accessoriesBox.position.set(14, -4, -22);
     accessoriesBox.addHoverText(' ', 1);
@@ -529,7 +443,7 @@ export class Showroom implements AfterViewInit {
 
 
     // 2️⃣ Add vestsBox Infospot for Vest category
-    const vestsBox = new PANOLENS.Infospot(15, `${this.imgBase}images/tp.png`);
+    const vestsBox = new PANOLENS.Infospot(15, `${this.imgBase}images/tp.png`, false);
     vestsBox.position.set(19, -3, 12);
     vestsBox.addHoverText(' ', 1);
     vestsBox.element.id = "infospot-vest";
@@ -541,7 +455,7 @@ export class Showroom implements AfterViewInit {
 
 
     // 2️⃣ Add blazersBox Infospot for Vest category
-    const blazersBox = new PANOLENS.Infospot(12, `${this.imgBase}images/tpimages/Click-Blazers.png`);
+    const blazersBox = new PANOLENS.Infospot(12, `${this.imgBase}images/tpimages/Click-Blazers.png`, false);
     blazersBox.position.set(17, -3, 10);
     blazersBox.addHoverText(' ', 1);
     blazersBox.element.id = "infospot-blazer";
@@ -551,7 +465,7 @@ export class Showroom implements AfterViewInit {
     this.panoramas['Hotspot04'].add(blazersBox);
 
     // 2️⃣ Add overcoatsBox Infospot for Overcoats Ladies category
-    const overcoatsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Jackets.png`);
+    const overcoatsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Jackets.png`, false);
     overcoatsBox.position.set(17, -3, -12);
     overcoatsBox.addHoverText(' ', 1);
     overcoatsBox.element.id = "infospot-overcoat";
@@ -563,7 +477,7 @@ export class Showroom implements AfterViewInit {
 
 
     // 2️⃣ Add collorsBox Infospot for Collar & Cuffs (Accessories category)
-    const collorsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Collar-and-Cuffs.png`);
+    const collorsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Collar-and-Cuffs.png`, false);
     collorsBox.position.set(-1, -1, -15);
     collorsBox.addHoverText(' ', 1);
     collorsBox.element.id = "infospot-collors";
@@ -573,7 +487,7 @@ export class Showroom implements AfterViewInit {
     });
     this.panoramas['Hotspot02'].add(collorsBox);
     // 2️⃣ Add collorsBox Infospot for Collar & Cuffs (Accessories category)
-    const liningBox = new PANOLENS.Infospot(11, `${this.imgBase}images/tpimages/Click-Lining.png`);
+    const liningBox = new PANOLENS.Infospot(11, `${this.imgBase}images/tpimages/Click-Lining.png`, false);
     liningBox.position.set(-10, -2, -14);
     liningBox.addHoverText(' ', 1);
     liningBox.element.id = "infospot-lining";
@@ -584,7 +498,7 @@ export class Showroom implements AfterViewInit {
     this.panoramas['Hotspot02'].add(liningBox);
 
     // 2️⃣ Add trousersBox Infospot for Vest category
-    const trousersBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Trousers.png`);
+    const trousersBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Trousers.png`, false);
     trousersBox.position.set(11, -2, 7);
     trousersBox.addHoverText(' ', 1);
     trousersBox.element.id = "infospot-trousers";
@@ -594,7 +508,7 @@ export class Showroom implements AfterViewInit {
     this.panoramas['Hotspot02'].add(trousersBox);
 
     // 2️⃣ Add tiesBox Infospot for Vest category
-    const tiesBox = new PANOLENS.Infospot(4, `${this.imgBase}images/tpimages/Click-Ties.png`);
+    const tiesBox = new PANOLENS.Infospot(4, `${this.imgBase}images/tpimages/Click-Ties.png`, false);
     tiesBox.position.set(11, 0, 0.7);
     tiesBox.addHoverText(' ', 1);
     tiesBox.element.id = "infospot-ties";
@@ -602,9 +516,10 @@ export class Showroom implements AfterViewInit {
       this.openProductsDialog('cat_ties');
     });
     this.panoramas['Hotspot02'].add(tiesBox);
+
     // 2️⃣ Add tiesBox Infospot for Vest category
-    const suitsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Suits.png`);
-    suitsBox.position.set(11, -1.5, -5);
+    const suitsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Suits.png`, false);
+    suitsBox.position.set(20, 0.5, -10);
     suitsBox.addHoverText(' ', 1);
     suitsBox.element.id = "infospot-suits";
     suitsBox.addEventListener('click', () => {
@@ -613,8 +528,8 @@ export class Showroom implements AfterViewInit {
     this.panoramas['Hotspot03'].add(suitsBox);
 
     // 2️⃣ Add jacketBox Infospot for Vest category
-    const jacketBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-jackets.png`);
-    jacketBox.position.set(10, -1.6, 6);
+    const jacketBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-Jackets-03.png`, false);
+    jacketBox.position.set(10.3, -2.3, 5);
     jacketBox.addHoverText(' ', 1);
     jacketBox.element.id = "infospot-jackets";
     jacketBox.addEventListener('click', () => {
@@ -622,8 +537,28 @@ export class Showroom implements AfterViewInit {
     });
     this.panoramas['Hotspot03'].add(jacketBox);
 
+    // 2️⃣ Add weddingBox Infospot for Wedding & Celebration category
+    const party_celebration = new PANOLENS.Infospot(5.5, `${this.imgBase}images/tpimages/Click-Party-Celebration.png`, false);
+    party_celebration.position.set(0.8, 0.1, -6);
+    party_celebration.addHoverText(' ', 1);
+    party_celebration.element.id = "infospot-party_&_celebration";
+    party_celebration.addEventListener('click', () => {
+      this.openProductsDialog('cat_party_&_celebration');
+    });
+    this.panoramas['Hotspot03'].add(party_celebration);
+    
+    // 2️⃣ Add styleTipsBox Infospot for Style Tips category
+    const styleTipsBox = new PANOLENS.Infospot(6, `${this.imgBase}images/tpimages/Click-Style-Tips.png`, false);
+    styleTipsBox.position.set(-0.8, -1, 8);
+    styleTipsBox.addHoverText(' ', 1);
+    styleTipsBox.element.id = "infospot-style-tips";
+    styleTipsBox.addEventListener('click', () => {
+      this.openProductsDialog('cat_style_tips');
+    });
+    this.panoramas['Hotspot03'].add(styleTipsBox);
+
     // 2️⃣ Add buttonsBox Infospot for Vest category
-    const buttonsBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-Buttons.png`);
+    const buttonsBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-Buttons.png`, false);
     buttonsBox.position.set(-6, -3, 12);
     buttonsBox.addHoverText(' ', 1);
     buttonsBox.element.id = "infospot-buttons";
@@ -634,7 +569,7 @@ export class Showroom implements AfterViewInit {
 
 
     // 2️⃣ Add shirtsBox Infospot for Vest category
-    const shirtsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Shirts.png`);
+    const shirtsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Shirts.png`, false);
     shirtsBox.position.set(11, -1, -6);
     shirtsBox.addHoverText(' ', 1);
     shirtsBox.element.id = "infospot-shirts";
@@ -643,7 +578,7 @@ export class Showroom implements AfterViewInit {
     });
     this.panoramas['Hotspot02'].add(shirtsBox);
     // 3️⃣ Add bmbJack Infospot for another category
-    const bmbJack = new PANOLENS.Infospot(14, `${this.imgBase}images/JackTp.png`);
+    const bmbJack = new PANOLENS.Infospot(14, `${this.imgBase}images/JackTp.png`, false);
     bmbJack.position.set(19, -3, -9);
     bmbJack.addHoverText(' ', 1);
     bmbJack.element.id = "infospot-jacket";
@@ -728,7 +663,7 @@ export class Showroom implements AfterViewInit {
       return;
     }
 
-    const arrow = new PANOLENS.Infospot(400, `${this.imgBase}images/navigation.png`);
+    const arrow = new PANOLENS.Infospot(400, `${this.imgBase}images/Pose-02.png`);
     arrow.position.set(x, y, z);
     arrow.addEventListener('click', () => this.goToPanorama(toHotspot));
     this.panoramas[fromHotspot].add(arrow);
@@ -745,7 +680,66 @@ export class Showroom implements AfterViewInit {
     });
   }
 
+private async addNavigationArrowVideo(
+    fromHotspot: string,
+    toHotspot: string,
+    x: number,
+    y: number,
+    z: number
+  ): Promise<void> {
+    if (!this.panoramas[fromHotspot]) {
+      console.warn(`Navigation arrow not added: Panorama "${fromHotspot}" not found`);
+      return;
+    }
 
+    // Create video element for animated navigation
+    const video = document.createElement('video');
+    video.src = `${this.imgBase}images/navigation.mov`;
+    video.loop = true;
+    video.muted = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.crossOrigin = 'anonymous';
+    video.style.display = 'none';
+    document.body.appendChild(video);
+
+    // Create infospot with video texture
+    const arrow = new PANOLENS.Infospot(400);
+    
+    // Wait for video to load
+    await new Promise<void>((resolve) => {
+      const loadHandler = () => {
+        const videoTexture = new VideoTexture(video);
+        videoTexture.needsUpdate = true;
+        arrow.material.map = videoTexture;
+        arrow.material.needsUpdate = true;
+        
+        video.play().catch(err => console.warn('Video autoplay failed:', err));
+        resolve();
+      };
+      
+      if (video.readyState >= 2) {
+        loadHandler();
+      } else {
+        video.addEventListener('loadeddata', loadHandler, { once: true });
+      }
+    });
+
+    arrow.position.set(x, y, z);
+    arrow.addEventListener('click', () => this.goToPanorama(toHotspot));
+    this.panoramas[fromHotspot].add(arrow);
+
+    // Wait for next frame to ensure arrow is properly rendered
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    console.log(`✓ Navigation arrow added:`, {
+      from: fromHotspot,
+      to: toHotspot,
+      position: { x, y, z },
+      visible: arrow.visible,
+      element: arrow.element
+    });
+  }
 
   private goToPanorama(hotspot: string): void {
     console.log(hotspot);
@@ -774,6 +768,7 @@ export class Showroom implements AfterViewInit {
 
       this.viewer.setPanorama(targetPanorama);
       this.currentHotspot = hotspot;
+      this.showroomState.currentHotspot.set(hotspot);
 
       // Wait for panorama to fully load before setting orientation
       setTimeout(() => {
