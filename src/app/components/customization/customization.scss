@@ -12,6 +12,7 @@
   font-family: 'Poppins', sans-serif;
   height: 100vh;
   overflow: hidden;
+  background-size: auto 100%;
 }
 
 .customization-container {
@@ -1649,11 +1650,11 @@ canvas {
   }
 }
 @media (max-width: 1399px) {
+  // .bg-image {
+  //   background-size: auto 100%;
+  // }
   .fabric-color {
     height: 100px !important;
-  }
-  .bg-image {
-    background-size: auto 100%;
   }
   .product-block {
     width: 50%;
