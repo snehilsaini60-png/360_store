@@ -349,7 +349,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     });
 
     const videoHotspots = ['Hotspot01', 'Hotspot04'];
-    const defaultHotspot = 'Hotspot04';
+    const defaultHotspot = 'Hotspot02';
 
     videoHotspots.forEach((key) => this.optimizeVideoPanorama(key));
     this.pauseVideoPanorama('Hotspot01');
@@ -663,7 +663,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const arrow = new PANOLENS.Infospot(400, `${this.imgBase}images/Pose-02.png`);
+    const arrow = new PANOLENS.Infospot(400, `${this.imgBase}images/navigation.png`);
     arrow.position.set(x, y, z);
     arrow.addEventListener('click', () => this.goToPanorama(toHotspot));
     this.panoramas[fromHotspot].add(arrow);

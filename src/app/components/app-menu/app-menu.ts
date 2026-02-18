@@ -26,11 +26,18 @@ export class AppMenuComponent implements OnInit, OnDestroy {
   private navSub = this.router.events.pipe(
     filter((e): e is NavigationEnd => e instanceof NavigationEnd)
   ).subscribe(() => {
-    this.showMenu.set(!this.router.url.includes('/login'));
+    this.updateShowMenu();
   });
 
   ngOnInit(): void {
-    this.showMenu.set(!this.router.url.includes('/login'));
+    this.updateShowMenu();
+  }
+
+  /** Show menu only on showroom page, not on login or customization. */
+  private updateShowMenu(): void {
+    const url = this.router.url;
+    const isShowroom = !url.includes('/login') && !url.includes('/customization');
+    this.showMenu.set(isShowroom);
   }
 
   ngOnDestroy(): void {

@@ -96,8 +96,19 @@ input:focus {
 
 .login-splash-screen {
 	display: flex;
-	align-items: center;
 	justify-content: center;
+}
+
+.splash-logo {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+	min-height: 100vh;
+
+	img {
+		width: 290px;
+	}
 }
 
 .splash-error {
@@ -126,7 +137,8 @@ input:focus {
 		padding-right: 30px;
 		margin: 190px auto 0px;
 	}
-	.login-contenor .logo img {
+	.login-contenor .logo img,
+	.splash-logo img {
 		width: 200px;
 	}
 
@@ -143,7 +155,8 @@ input:focus {
 }
 
 @media screen and (max-width: 1024px) {
-	.login-contenor .logo img {
+	.login-contenor .logo img,
+	.splash-logo img {
 		width: 200px;
 	}
 
@@ -159,7 +172,8 @@ input:focus {
 		margin: 70px auto 0px;
 	}
 
-	.login-contenor.logo img {
+	.login-contenor .logo img,
+	.splash-logo img {
 		width: 180px;
 	}
 }
@@ -169,7 +183,8 @@ input:focus {
 		margin: 260px auto 0px;
 	}
 
-	.login-contenor.logo img {
+	.login-contenor .logo img,
+	.splash-logo img {
 		width: 180px !important;
 	}
 }

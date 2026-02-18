@@ -4,24 +4,24 @@
   display: block;
   z-index: 10000;
   animation: fadeIn 0.3s ease-out;
- 
+
   &.closing {
     animation: fadeOut 0.25s ease-in forwards;
   }
 }
- 
+
 .popup-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(17, 17, 17, 0.66);
   backdrop-filter: blur(4px);
   animation: backdropFadeIn 0.3s ease-out;
- 
+
   #popup.closing & {
     animation: backdropFadeOut 0.25s ease-in forwards;
   }
 }
- 
+
 .popup-modal {
   position: absolute;
   left: 50%;
@@ -36,70 +36,76 @@
   flex-direction: column;
   color: #222;
   animation: modalSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
- 
+
   #popup.closing & {
     animation: modalSlideOut 0.25s cubic-bezier(0.7, 0, 0.84, 0) forwards;
   }
 }
- 
+
 @keyframes fadeIn {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
 }
- 
+
 @keyframes fadeOut {
   from {
     opacity: 1;
   }
+
   to {
     opacity: 0;
   }
 }
- 
+
 @keyframes backdropFadeIn {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
 }
- 
+
 @keyframes backdropFadeOut {
   from {
     opacity: 1;
   }
+
   to {
     opacity: 0;
   }
 }
- 
+
 @keyframes modalSlideIn {
   from {
     opacity: 0;
     transform: translate(-50%, -48%) scale(0.96);
   }
+
   to {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
 }
- 
+
 @keyframes modalSlideOut {
   from {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
+
   to {
     opacity: 0;
     transform: translate(-50%, -48%) scale(0.96);
   }
 }
- 
+
 .close-btn-part {
   background: transparent;
   border: none;
@@ -108,24 +114,24 @@
   padding: 8px;
   color: #333;
   transition: all 0.2s ease;
- 
+
   &:hover {
     color: #000;
     transform: scale(1.1);
   }
 }
- 
+
 .popup-body {
   flex: 1;
   overflow-y: auto;
   max-height: 85vh;
 }
- 
+
 .categori-part {
   padding: 20px 0;
   border-bottom: 1px solid #e0e0e0;
 }
- 
+
 .tabs {
   list-style: none;
   padding: 0;
@@ -133,18 +139,21 @@
   gap: 15px;
   flex-wrap: wrap;
   animation: tabsFadeIn 0.3s ease-out;
- 
+  flex-direction: column;
+  overflow-x: auto;
+  overflow-y: hidden;
+
   .tab-link {
     padding: 10px 20px;
     cursor: pointer;
     border-radius: 5px;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
- 
+
     &:hover {
       background: #f5f5f5;
       transform: translateY(-2px);
     }
- 
+
     &.current {
       background: #007bff;
       color: white;
@@ -152,38 +161,39 @@
     }
   }
 }
- 
+
 @keyframes tabsFadeIn {
   from {
     opacity: 0;
     transform: translateX(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
   }
 }
- 
+
 .collecton-part {
   padding: 30px 0;
 }
- 
+
 .all-menu-itme {
   list-style: none;
   padding: 0;
- 
+
   li {
     padding: 6px 15px;
     cursor: pointer;
     border-radius: 5px;
     margin-bottom: 5px;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
- 
+
     &:hover {
       background: #f5f5f5;
       transform: translateX(4px);
     }
- 
+
     &.active {
       background: #007bff;
       color: white;
@@ -191,7 +201,7 @@
     }
   }
 }
- 
+
 .menu-dropdown {
   width: 100%;
   padding: 10px;
@@ -199,38 +209,39 @@
   border-radius: 5px;
   font-size: 16px;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
- 
+
   &:focus {
     border-color: #007bff;
     outline: none;
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
   }
 }
- 
+
 .tab-content {
   display: none;
- 
+
   &.current {
     display: block;
     animation: contentFadeIn 0.4s ease-out;
   }
 }
- 
+
 @keyframes contentFadeIn {
   from {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
- 
+
 .row.g-4 {
-  > div {
+  >div {
     animation: itemFadeIn 0.4s ease-out backwards;
- 
+
     @for $i from 1 through 20 {
       &:nth-child(#{$i}) {
         animation-delay: #{$i * 0.05}s;
@@ -238,57 +249,58 @@
     }
   }
 }
- 
+
 @keyframes itemFadeIn {
   from {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
- 
+
 .image-part {
   overflow: hidden;
   border-radius: 8px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
- 
+
   img {
     width: 100%;
     height: auto;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
- 
+
 .col-xxl-3:hover .image-part {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
- 
+
   img {
     transform: scale(1.05);
   }
 }
- 
+
 .title-name {
   transition: color 0.2s ease;
 }
- 
+
 .col-xxl-3:hover .title-name {
   color: #000;
 }
- 
+
 // Toggle button functionality
 #toggleButton {
   cursor: pointer;
   transition: transform 0.3s ease;
- 
+
   &:hover {
     transform: scale(1.1);
   }
 }
- 
+
 // Legacy support - Hidden state when active-class is added to body
 :host-context(body.active-class) .col-xxl-2.col-xl-2.col-lg-2.hide-sidebar {
   transform: translateX(-100%);
@@ -297,53 +309,58 @@
   padding: 0 !important;
   margin: 0 !important;
 }
- 
+
 :host-context(body.active-class) .content-sidebar {
   flex: 0 0 100%;
   max-width: 100%;
 }
- 
+
 .right-close1 {
   position: relative;
 }
- 
+
 .main-part.main-part2 {
   max-width: 100% !important;
 }
- 
+
 .tab-content {
   max-height: 70vh !important;
   min-height: 70vh !important;
 }
- 
+
 .hide-sidebar .all-menu-itme {
   height: 70vh;
   overflow: auto;
   padding-right: 10px;
 }
+
 .all-menu-itme li {
   font-size: 20px;
 }
+
 .tabs {
   font-size: 18px;
 }
- 
+
 .title-name {
   font-size: 24px;
 }
+
 .main-part.main-part2 section {
   max-width: 2080px;
   width: 100%;
 }
- 
+
 .container {
   max-width: 100%;
 }
+
 .tabs .tab-link:hover {
   background: #ffff;
   transform: translateY(2px);
   border: 0px;
 }
+
 .close-btn-part {
   background: #454545;
   border-radius: 50px;
@@ -354,52 +371,59 @@
   height: 50px;
   border: 2px solid #fff;
 }
- 
+
 @media (max-width: 1300px) {
   .content-menu-sidebar h2 {
     font-size: 18px;
   }
+
   .all-menu-itme li {
     font-size: 16px;
   }
+
   .tabs {
     font-size: 16px;
   }
+
   .title-name {
     font-size: 16px;
   }
+
   .info-section {
     font-size: 16px;
     overflow: hidden;
     overflow-y: auto;
   }
- 
+
   .tab-content {
     max-height: 60vh !important;
     min-height: 60vh !important;
   }
- 
+
   .hide-sidebar .all-menu-itme {
     height: 60vh;
   }
- 
+
   .all-menu-itme li {
     font-size: 18px;
   }
+
   .tabs .tab-link {
     font-size: 16px;
   }
+
   .right-c {
     top: -22px;
   }
- 
+
   .dialog-overlay {
     padding: 0px !important;
     margin: 0px !important;
   }
 }
+
 @media (max-width: 992px) {
-  .tabs{
+  .tabs {
     gap: 0px;
   }
 }

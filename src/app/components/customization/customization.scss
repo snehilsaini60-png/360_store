@@ -1,11 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
+:host {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+}
+
 .bg-image {
   font-size: 16px;
   background: url(/images/body-bg.png) repeat;
   font-family: 'Poppins', sans-serif;
-  min-height: 953px;
-  height: 100%;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .customization-container {
@@ -1145,26 +1151,157 @@
   background: #fff;
 }
 
+// Main content wrapper - flex container for products + canvas
+.main-content-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 0px);
+}
+
+.main-content-wrapper {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  width: 100%;
+}
+
+@media (max-width: 992px) {
+  .product-block {
+    width: 100% !important;
+  }
+}
+// PC & Laptop (≥992px): Products left, Canvas right-aligned
+@media (min-width: 992px) {
+  .main-content-wrapper {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  // .product-block {
+  //   width: 36%;
+  //   max-width: 420px;
+  //   flex-shrink: 0;
+  // }
+
+  .shirt-block {
+    flex: 1;
+    min-width: 380px;
+    display: flex;
+    justify-content: flex-end; // Canvas right-aligned
+    align-items: stretch;
+  }
+
+  #model-container {
+    width: 100%;
+    max-width: 680px;
+    height: 100%;
+    min-height: 550px;
+  }
+}
+// Tablet (768px - 991px): Products top-left, Canvas right-bottom
+@media (min-width: 768px) and (max-width: 991px) {
+  .main-content-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .product-block {
+    width: 100%;
+    max-width: none;
+    padding-top: 8%;
+    padding-left: 15px;
+    flex-shrink: 0;
+  }
+
+  .shirt-block {
+    flex: 1;
+    min-height: 400px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end; // Right-bottom
+    margin-top: 10px;
+  }
+
+  #model-container {
+    width: 75%;
+    max-width: 500px;
+    height: 60vh;
+    min-height: 320px;
+    align-self: flex-end;
+  }
+
+  .scroll-right {
+    max-height: 200px;
+  }
+}
+
+// Mobile (<768px): Products top, Canvas bottom
+@media (max-width: 767px) {
+  .main-content-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .product-block {
+    width: 100%;
+    max-width: none;
+    padding-top: 15px;
+    padding-left: 15px;
+    flex-shrink: 0;
+  }
+
+  .shirt-block {
+    flex: 1;
+    min-height: 320px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end; // Bottom aligned
+    margin-top: 10px;
+  }
+
+  #model-container {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    max-height: 450px;
+    align-self: center;
+  }
+
+  .scroll-right {
+    max-height: 180px;
+  }
+}
+
 .product-block {
-  width: 35%;
-  float: left;
-  padding-left: 10px;
+  flex-shrink: 0;
+  padding-left: 60px;
   padding-top: 12%;
   position: relative;
   z-index: 999;
+  width: 36%;
+}
+
+.shirt-block {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
 }
 
 #model-container {
-  width: 65%;
-  position: absolute;
-  float: right;
-  text-align: center;
-  height: 100vh; // Full viewport height
-  min-height: 500px; // Minimum height to ensure visibility
-  // position: relative;
-  top: 0px;
-  right: 0px;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
+  position: relative;
 }
 
 #model-container:focus-visible {
@@ -1207,14 +1344,15 @@
 }
 
 .product-md img {
-  max-height: 150px;
+  max-height: 128px;
 }
 
 .scroll-right {
-  overflow-x: auto;
   white-space: nowrap;
   padding-right: 20px;
-  max-height: 470px;
+  max-height: 450px;
+  overflow-y: auto;
+  overflow-x: hidden;
 
   // Category group styling for visibility toggle
   .category-group {
@@ -1380,6 +1518,9 @@
 .shirts-in-block1 {
   position: relative;
 }
+canvas {
+  border: none;
+}
 
 .shirts-arrow {
   width: 20px;
@@ -1467,14 +1608,6 @@
   .shirts-big img {
     width: 410px;
   }
-
-  .product-block {
-    padding-top: 9%;
-    width: 40%;
-    padding-left: 30px;
-    padding-right: 30px;
-  }
-
   .shirts-in-block {
     width: 206px;
     margin-top: 20px;
@@ -1500,12 +1633,13 @@
   .product-md img {
     max-height: 100px;
   }
+  .fabric-color{
+    height: 100px !important;
+  }
 }
 
 @media (max-width: 1300px) {
   .product-block {
-    width: 35%;
-    float: left;
     padding-left: 20px;
     padding-top: 12%;
   }
@@ -1514,16 +1648,15 @@
     width: 350px;
   }
 }
-@media (max-width: 1400px) {
-  .scroll-right {
-    padding-right: 0px;
-    max-height: 250px;
+@media (max-width: 1399px) {
+  .fabric-color {
+    height: 100px !important;
+  }
+  .bg-image {
+    background-size: auto 100%;
   }
   .product-block {
-    width: 40%;
-    position: absolute;
-    left: 250px;
-    top: 150px;
+    width: 50%;
   }
 }
 @media (max-width: 1000px) {
@@ -1536,25 +1669,14 @@
   }
 
   .product-block {
-    width: 60%;
-    float: left;
     padding-left: 20px;
-    padding-top: 12%;
-    position: relative;
-    left: 0px;
-  }
-
-  .scroll-right {
-    height: 310px;
     padding-right: 20px;
-  }
-
-  .product-block {
     padding-top: 20px;
   }
 
-  .shirt-block {
-    width: 100%;
+  .scroll-right {
+    max-height: 150px;
+    padding-right: 20px;
   }
 }
 
@@ -1565,12 +1687,7 @@
 }
 
 @media (max-width: 768px) {
-  .shirt-block {
-    width: 100%;
-  }
-
   .scroll-right {
-    height: 230px;
     padding-right: 20px;
   }
 
@@ -1593,19 +1710,11 @@
   .product-block {
     padding-top: 15px;
     padding-left: 15px;
-    width: 100%;
-    top: 0px;
   }
 
   .overflow-auto .col-md-4 {
     padding: 5px;
     width: 20%;
-  }
-
-  .shirt-block {
-    width: 100%;
-    float: right;
-    text-align: center;
   }
 
   .sidebar {
@@ -1639,10 +1748,6 @@
   .overflow-auto .col-md-4 {
     padding: 5px;
     width: 50%;
-  }
-
-  .scroll-right {
-    height: 270px;
   }
 }
 /* HTML: <div class="loader"></div> */
@@ -1680,12 +1785,12 @@
 }
 
 .fabric-color {
-  height: 150px;
+  height: 128px;
   border-radius: 8px;
 }
-.product-md.selected {
-  overflow: hidden;
-}
+// .product-md.selected {
+//   overflow: hidden;
+// }
 
 // .product-md.selected img {
 //   height: 150px;
@@ -1698,7 +1803,20 @@
 
 #model-container {
   outline: none !important;
-  margin-left: -3px;
+
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(245, 245, 245, 0.95);
+    z-index: 100;
+  }
 }
 
 canvas {

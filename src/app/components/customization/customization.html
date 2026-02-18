@@ -196,10 +196,11 @@
 
       </nav>
 
-      <!-- Center - 3D Model Viewer -->
-      <div class="col-md-8 ms-sm-auto col-xxl-10 col-xl-9 col-lg-9">
-        <div class="product-block">
-          <div class="row overflow-auto scroll-right">
+      <!-- Center - Products + 3D Canvas -->
+      <div class="col-md-8 ms-sm-auto col-xxl-10 col-xl-9 col-lg-9 main-content-col">
+        <div class="main-content-wrapper">
+          <div class="product-block">
+            <div class="row scroll-right">
             <!-- Solid Colors Tab -->
             @if (solidFabrics().length > 0) {
             <div class="category-group" [class.hidden]="activeCategory() !== null && activeCategory() !== 'solid'">
@@ -276,20 +277,20 @@
           </div>
         </div>
 
+          <div class="shirt-block">
+            <div id="model-container" class="model-viewer">
+              @if (isLoading) {
+              <div class="loading-overlay">
+                <div class="spinner"></div>
+                <p>Loading 3D Model...</p>
+              </div>
+              }
+              @if (isFabricLoading()) {
+              <div class="loader"></div>
+              }
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-  <div class="shirt-block">
-    <div id="model-container" class="model-viewer">
-      @if (isLoading) {
-      <div class="loading-overlay">
-        <div class="spinner"></div>
-        <p>Loading 3D Model...</p>
-      </div>
-      }
-      @if (isFabricLoading()) {
-      <div class="loader"></div>
-
-      }
     </div>
   </div>
