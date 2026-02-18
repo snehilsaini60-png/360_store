@@ -349,10 +349,10 @@ export class Showroom implements AfterViewInit, OnDestroy {
     });
 
     const videoHotspots = ['Hotspot01', 'Hotspot04'];
-    const defaultHotspot = 'Hotspot02';
+    const defaultHotspot = 'Hotspot04';
 
     videoHotspots.forEach((key) => this.optimizeVideoPanorama(key));
-    this.pauseVideoPanorama('Hotspot01');
+    this.pauseVideoPanorama('Hotspot0');
     // Determine which hotspot to load (initial from query param or default)
     const hotspotToLoad = this.initialHotspot && this.panoramas[this.initialHotspot]
       ? this.initialHotspot
