@@ -40,7 +40,10 @@ export class Customization implements AfterViewInit, OnDestroy {
   protected fabricMenuOpen = signal<boolean>(true);
   protected styleMenuOpen = signal<boolean>(false);
   protected contrastMenuOpen = signal<boolean>(false);
+  protected shirtViewSide = signal<'front' | 'back'>('front');
   protected meshListVisible = signal<boolean>(false);
+  /** Dev-only: show mesh visibility checkboxes (enabled when not in production) */
+  protected isDev = !environment.production;
   private styleMeshes: { [slotKey: string]: THREE.Group } = {};
   private raycaster = new THREE.Raycaster();
   private mouse = new THREE.Vector2();
@@ -61,6 +64,12 @@ export class Customization implements AfterViewInit, OnDestroy {
   private readonly cameraMaxPolarAngle = Math.PI / 2;
   private readonly frontViewAngle = 0;
   private readonly backViewAngle = Math.PI;
+
+  /** Maps style category to view position. Categories not in map default to 'front'. */
+  private static readonly STYLE_TO_VIEW_POSITION: Record<string, 'front' | 'back'> = {
+    'cuffs': 'back',
+    'back': 'back',
+  };
   private cameraTransition?: {
     startAngle: number;
     deltaAngle: number;
@@ -106,6 +115,7 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.activeTab.set('style');
       this.styleMenuOpen.set(true);
       this.fabricMenuOpen.set(false);
+      this.setShirtViewSide(this.getViewPositionForStyle(category));
     }
   }
 
@@ -117,6 +127,8 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.styleMenuOpen.set(false);
       this.activeTab.set('fabric');
     }
+
+    this.setShirtViewSide('front');
   }
 
   protected toggleStyleMenu(): void {
@@ -126,6 +138,8 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.fabricMenuOpen.set(false);
       this.contrastMenuOpen.set(false);
       this.activeTab.set('style');
+      const category = this.activeCategory();
+      this.setShirtViewSide(category ? this.getViewPositionForStyle(category) : 'front');
     }
   }
 
@@ -607,6 +621,10 @@ export class Customization implements AfterViewInit, OnDestroy {
         this.meshesInfo.push({ name: meshName, visible: !!child.visible, shader: shaderType });
       }
     });
+
+    this.meshesInfo = this.meshesInfo
+  .slice()
+  .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   private animate(timestamp?: number): void {
@@ -806,6 +824,7 @@ export class Customization implements AfterViewInit, OnDestroy {
       return;
     }
 
+    debugger
     const currentStyles = this.selectedStyles();
     this.selectedStyles.set({ ...currentStyles, [styleKey]: style });
 
@@ -947,11 +966,8 @@ export class Customization implements AfterViewInit, OnDestroy {
     }
 
     if (shouldRotate) {
-      if (this.isBackCategory(styleKey)) {
-        this.focusBackView();
-      } else {
-        this.focusFrontView();
-      }
+      const viewPosition = this.getViewPositionForStyle(styleKey);
+      viewPosition === 'back' ? this.focusBackView() : this.focusFrontView();
     }
 
     // Apply style flags to show/hide mesh parts using blend shapes
@@ -1099,13 +1115,29 @@ export class Customization implements AfterViewInit, OnDestroy {
 
   }
 
+  /**
+   * Sets the shirt view to front or back side. Use this when user explicitly
+   * clicks front/back controls or when the view should reflect a specific side.
+   */
+  protected setShirtViewSide(side: 'front' | 'back'): void {
+    if (!this.camera || !this.controls) return;
+    this.shirtViewSide.set(side);
+    if (side === 'back') {
+      this.startCameraTransition(this.backViewAngle);
+    } else {
+      this.startCameraTransition(this.frontViewAngle);
+    }
+  }
+
   private focusFrontView(): void {
     if (!this.camera || !this.controls) return;
+    this.shirtViewSide.set('front');
     this.startCameraTransition(this.frontViewAngle);
   }
 
   private focusBackView(): void {
     if (!this.camera || !this.controls) return;
+    this.shirtViewSide.set('back');
     this.startCameraTransition(this.backViewAngle);
   }
 
@@ -1164,8 +1196,24 @@ export class Customization implements AfterViewInit, OnDestroy {
     this.camera.position.set(x, height, z);
   }
 
-  private isBackCategory(category: string): boolean {
-    return category?.toLowerCase().includes('back');
+  /**
+   * Returns view position for a style category using STYLE_TO_VIEW_POSITION mapping.
+   * Checks exact match and partial match (category contains mapping key). Defaults to 'front'.
+   */
+  private getViewPositionForStyle(category: string): 'front' | 'back' {
+    if (!category) return 'front';
+    const normalized = category.toLowerCase();
+    // Direct match
+    if (Customization.STYLE_TO_VIEW_POSITION[normalized]) {
+      return Customization.STYLE_TO_VIEW_POSITION[normalized];
+    }
+    // Partial match: category contains any mapping key
+    for (const key of Object.keys(Customization.STYLE_TO_VIEW_POSITION)) {
+      if (normalized.includes(key) || key.includes(normalized)) {
+        return Customization.STYLE_TO_VIEW_POSITION[key];
+      }
+    }
+    return 'front';
   }
 
   private initializeDefaultStyles(stylesMap: { [key: string]: Style[] }): void {
