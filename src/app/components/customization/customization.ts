@@ -84,7 +84,10 @@ export class Customization implements AfterViewInit, OnDestroy {
   blendShapes: { meshName: string; shapeName: string; index: number; value: number }[] = [];
   isLoading: boolean = true;
   protected isFabricLoading = signal<boolean>(false);
-
+ngOnInit(): void {
+  console.log(this.isDev);
+  
+}
   protected goBackToShowroom(): void {
     sessionStorage.removeItem('fromCustomization');
     this.showroomState.setPendingHotspot('Hotspot01');
@@ -254,12 +257,12 @@ export class Customization implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     // Clear customization flag
     sessionStorage.removeItem('fromCustomization');
-    
+
     // Remove popstate listener
     if ((this as any)._popstateHandler) {
       window.removeEventListener('popstate', (this as any)._popstateHandler);
     }
-    
+
     if (this.animationId) cancelAnimationFrame(this.animationId);
     if (this.renderer) this.renderer.dispose();
   }
@@ -353,7 +356,7 @@ export class Customization implements AfterViewInit, OnDestroy {
       modelPath,
       (gltf) => {
         console.log('✅ Model loaded successfully:', gltf);
-        
+
         // Remove old model if exists
         if (this.model) {
           this.scene.remove(this.model);
@@ -367,7 +370,7 @@ export class Customization implements AfterViewInit, OnDestroy {
         const size = box.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z);
         console.log('📏 Model dimensions:', { size, maxDim });
-        
+
         // Scale model so its largest dimension is about 2 units
         const scale = maxDim > 0 ? 2.5 / maxDim : 1;
         this.model.scale.set(scale, scale, scale); // Fixed: use scale for all axes
@@ -623,8 +626,8 @@ export class Customization implements AfterViewInit, OnDestroy {
     });
 
     this.meshesInfo = this.meshesInfo
-  .slice()
-  .sort((a, b) => a.name.localeCompare(b.name));
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   private animate(timestamp?: number): void {
@@ -824,39 +827,12 @@ export class Customization implements AfterViewInit, OnDestroy {
       return;
     }
 
-    debugger
     const currentStyles = this.selectedStyles();
     this.selectedStyles.set({ ...currentStyles, [styleKey]: style });
 
-    // Handle specific mesh visibility based on style name
-    const meshNameMapping: { [key: string]: string } = {
-      'Plain': 'Back_Plain_Bottom_Curved',
-      'Box Pleat': 'Box_Pleat_Bottom_Curved',
-      'Side Pleat': 'Box_Pleat_Bottom_Straight'
-    };
-
-    // Check if this style has a direct mesh mapping
-    if (meshNameMapping[style.name]) {
-      const targetMeshName = meshNameMapping[style.name];
-      const relatedMeshes = Object.values(meshNameMapping);
-
-      // Hide all related meshes first
-      this.model.traverse((child: any) => {
-        if (child.isMesh && child.name && relatedMeshes.includes(child.name)) {
-          child.visible = false;
-        }
-      });
-
-      // Show only the target mesh
-      this.model.traverse((child: any) => {
-        if (child.isMesh && child.name === targetMeshName) {
-          child.visible = true;
-        }
-      });
-
-      // Update mesh list UI
-      this.rebuildMeshList();
-    }
+    // mesh visibility will be entirely handled via API flags in applyStyleFlags
+    // (no hardcoded mapping here).  Flags are applied further down in this
+    // method after handling special cases like cuffs.
 
     // Auto-select Normal/Straight when With Cuff is selected
     if (styleKey === 'Cuff' && style.name === 'With Cuff') {
@@ -974,6 +950,9 @@ export class Customization implements AfterViewInit, OnDestroy {
     if (style.style_flags) {
       this.applyStyleFlags(style.style_flags, styleKey);
     }
+
+    // Preserve all previously selected styles' flags by reapplying accumulated TRUE flags
+    this.applyAccumulatedStyleFlags();
 
     const meshUrl = this.buildCompleteMeshUrl(style);
     const slotKey = style.slot_key;
@@ -1243,6 +1222,21 @@ export class Customization implements AfterViewInit, OnDestroy {
   // Apply style flags to control mesh visibility using blend shapes
   private applyStyleFlags(styleFlags: { [key: string]: boolean }, styleCategory?: string): void {
     if (!this.model) return;
+    // debug wrapper: group logs so it's easy to expand/collapse
+    if (this.isDev) {
+      console.groupCollapsed('applyStyleFlags', styleCategory, styleFlags);
+    }
+
+    // For debugging, capture visible meshes before changes
+    let beforeVisible: string[] = [];
+    if (this.isDev) {
+      this.model.traverse((child: any) => {
+        if (child.isMesh && child.name && child.visible) {
+          beforeVisible.push(child.name);
+        }
+      });
+      console.log('before applyStyleFlags visible meshes', beforeVisible);
+    }
 
 
 
@@ -1284,6 +1278,9 @@ export class Customization implements AfterViewInit, OnDestroy {
         }
       });
     });
+    if (this.isDev) {
+      console.log('meshesToShow from TRUE flags', meshesToShow);
+    }
 
 
 
@@ -1305,6 +1302,9 @@ export class Customization implements AfterViewInit, OnDestroy {
         }
       });
     });
+    if (this.isDev) {
+      console.log('meshesToHide from FALSE flags', meshesToHide);
+    }
 
 
 
@@ -1329,28 +1329,47 @@ export class Customization implements AfterViewInit, OnDestroy {
 
 
     }
+    if (this.isDev) {
+      console.log('meshes in current style category', categoryMeshes);
+      const outsideShow = meshesToShow.filter(m => !categoryMeshes.includes(m));
+      if (outsideShow.length) {
+        console.log('meshesToShow outside category (will still apply)', outsideShow);
+      }
+      const outsideHide = meshesToHide.filter(m => !categoryMeshes.includes(m));
+      if (outsideHide.length) {
+        console.log('meshesToHide outside category (will still apply)', outsideHide);
+      }
+    }
 
-    // Apply visibility - only affect meshes that belong to this style category
+    // Apply visibility. explicit show/hide from API always override category filtering.
+    // category restriction is only applied when there is no explicit flag for a mesh.
     this.model.traverse((child: any) => {
       if (child.isMesh && child.name) {
         const wasVisible = child.visible;
+        let newVis = wasVisible;
 
-        // If this mesh belongs to the current style category (or no category specified)
-        if (categoryMeshes.length === 0 || categoryMeshes.includes(child.name)) {
-          // Explicit show takes priority
-          if (meshesToShow.includes(child.name)) {
-            child.visible = true;
-
+        if (meshesToShow.includes(child.name)) {
+          newVis = true;
+          if (this.isDev && !categoryMeshes.includes(child.name)) {
+            console.log(`flagged show outside category: ${child.name}`);
           }
-          // Explicit hide
-          else if (meshesToHide.includes(child.name)) {
-            child.visible = false;
-
+        } else if (meshesToHide.includes(child.name)) {
+          newVis = false;
+          if (this.isDev && !categoryMeshes.includes(child.name)) {
+            console.log(`flagged hide outside category: ${child.name}`);
           }
-          // If there are TRUE flags and this mesh doesn't match any, hide it within category
-          else if (trueFlagKeys.length > 0 && categoryMeshes.includes(child.name)) {
-            child.visible = false;
+        } else {
+          // no explicit flag; still obey category-only rule (hide unmentioned meshes when there
+          // are true flags in this category)
+          if (categoryMeshes.length > 0 && trueFlagKeys.length > 0 && categoryMeshes.includes(child.name)) {
+            newVis = false;
+          }
+        }
 
+        child.visible = newVis;
+        if (this.isDev) {
+          if (wasVisible !== newVis) {
+            console.log(`mesh visibility changed: ${child.name} ${wasVisible}→${newVis}`);
           }
         }
       }
@@ -1381,6 +1400,88 @@ export class Customization implements AfterViewInit, OnDestroy {
     // Update mesh list
     this.rebuildMeshList();
 
+    // after applying flags, log resulting visibility and differences
+    if (this.isDev) {
+      let afterVisible: string[] = [];
+      this.model.traverse((child: any) => {
+        if (child.isMesh && child.name && child.visible) {
+          afterVisible.push(child.name);
+        }
+      });
+      console.log('after applyStyleFlags visible meshes', afterVisible);
+      const added = afterVisible.filter(n => !beforeVisible.includes(n));
+      const removed = beforeVisible.filter(n => !afterVisible.includes(n));
+      console.log('visibility added (now visible)', added);
+      console.log('visibility removed (now hidden)', removed);
+      console.groupEnd();
+    }
+
+  }
+
+  /**
+   * Merges TRUE flags from all currently selected styles and shows all matching meshes.
+   * Called after each style change to preserve visual effects from multiple style categories.
+   * For example: back style box-pleat flag stays visible even after selecting bottom style round.
+   */
+  private applyAccumulatedStyleFlags(): void {
+    if (!this.model) return;
+
+    const selected = this.selectedStyles();
+    const mergedTrueFlags: { [key: string]: boolean } = {};
+
+    // Collect all TRUE flags from all selected styles
+    Object.keys(selected).forEach((styleKey) => {
+      const style = selected[styleKey];
+      if (style?.style_flags) {
+        const styleFlags = style.style_flags;
+        Object.keys(styleFlags).forEach(flagKey => {
+          if (styleFlags[flagKey] === true) {
+            mergedTrueFlags[flagKey] = true;
+          }
+        });
+      }
+    });
+
+    if (Object.keys(mergedTrueFlags).length === 0) return;
+
+    if (this.isDev) {
+      console.log('applyAccumulatedStyleFlags: merged TRUE flags from all selected styles', mergedTrueFlags);
+    }
+
+    // Collect all mesh names from the model
+    const allModelMeshes: string[] = [];
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.name) {
+        allModelMeshes.push(child.name);
+      }
+    });
+
+    // Match merged TRUE flags with mesh names
+    const meshesToShow: string[] = [];
+    Object.keys(mergedTrueFlags).forEach(flagKey => {
+      const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
+      allModelMeshes.forEach(meshName => {
+        const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
+        if (normalizedMeshName === normalizedFlag ||
+          normalizedMeshName.includes(normalizedFlag) ||
+          normalizedFlag.includes(normalizedMeshName)) {
+          if (!meshesToShow.includes(meshName)) {
+            meshesToShow.push(meshName);
+          }
+        }
+      });
+    });
+
+    if (this.isDev) {
+      console.log('applyAccumulatedStyleFlags: accumulated meshesToShow', meshesToShow);
+    }
+
+    // Apply accumulated visibility: show any mesh that matches TRUE flags from any selected style
+    this.model.traverse((child: any) => {
+      if (child.isMesh && child.name && meshesToShow.includes(child.name)) {
+        child.visible = true;
+      }
+    });
   }
 
   // Apply allowed flags from fabric selection

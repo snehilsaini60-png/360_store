@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
+import { IndexedDBService } from './indexdb.service';
 
 /**
  * Service to preload all assets required for the 3D showroom.
@@ -8,6 +9,7 @@ import { environment } from '../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class ShowroomAssetService {
   private readonly imgBase = environment.panoramaImageBasePath || '/';
+  private readonly indexedDb = inject(IndexedDBService);
   private preloaded = false;
 
   /**
@@ -51,15 +53,60 @@ export class ShowroomAssetService {
       `${base}images/tpimages/Click-Shirts.png`
     ];
 
-    const imagePromises = images.map((src) => this.preloadImage(src));
-    const videoPromises = [
-      this.preloadVideo(`${base}images/Hotspot-01-${imageQuality}.mp4`),
-      this.preloadVideo(`${base}images/Hotspot-04-${imageQuality}.mp4`),
-      this.preloadVideo(`${base}images/navigation.mov`)
+    const videos: string[] = [
+      `${base}images/Hotspot-01-${imageQuality}.mp4`,
+      `${base}images/Hotspot-04-${imageQuality}.mp4`,
+      `${base}images/navigation.mov`
     ];
 
-    await Promise.all([...imagePromises, ...videoPromises]);
+    const imagePromises = images.map((src) => this.preloadImage(src));
+    const videoPromises = videos.map((src) => this.preloadVideo(src));
+
+    // Cache assets in IndexedDB as blobs for offline showroom use
+    const cachePromises = [...images, ...videos].map((src) =>
+      this.indexedDb.cacheShowroomAsset(src)
+    );
+
+    await Promise.all([...imagePromises, ...videoPromises, ...cachePromises]);
     this.preloaded = true;
+  }
+
+  getShowroomAssetUrls(imageQuality: '4K' | '8K' = '8K'): string[] {
+    const base = this.imgBase && !this.imgBase.endsWith('/') ? `${this.imgBase}/` : (this.imgBase ?? '');
+    return [
+      `${base}images/Hotspot-01-${imageQuality}.mp4`,
+      `${base}images/Hotspot-02-${imageQuality}.jpg`,
+      `${base}images/Hotspot-03-${imageQuality}.jpg`,
+      `${base}images/Hotspot-04-${imageQuality}.mp4`,
+      `${base}images/tp.png`,
+      `${base}images/customtp.png`,
+      `${base}images/navigation.png`,
+      `${base}images/customtp-bg.png`,
+      `${base}images/Accessories-section.png`,
+      `${base}images/JackTp.png`,
+      `${base}images/Pose-02.png`,
+      `${base}images/tpimages/Click-Blazers.png`,
+      `${base}images/tpimages/Click-Jackets.png`,
+      `${base}images/tpimages/Click-Collar-and-Cuffs.png`,
+      `${base}images/tpimages/Click-Lining.png`,
+      `${base}images/tpimages/Click-Trousers.png`,
+      `${base}images/tpimages/Click-Ties.png`,
+      `${base}images/tpimages/Click-Suits.png`,
+      `${base}images/tpimages/Click-Jackets-03.png`,
+      `${base}images/tpimages/Click-Party-Celebration.png`,
+      `${base}images/tpimages/Click-Style-Tips.png`,
+      `${base}images/tpimages/Click-Buttons.png`,
+      `${base}images/tpimages/Click-Shirts.png`,
+      `${base}images/navigation.mov`
+    ];
+  }
+
+  async getAssetUrlMap(imageQuality: '4K' | '8K' = '8K'): Promise<Record<string, string>> {
+    const urls = this.getShowroomAssetUrls(imageQuality);
+    const entries = await Promise.all(
+      urls.map(async (url) => [url, await this.indexedDb.getOrCacheShowroomAssetUrl(url)] as const)
+    );
+    return Object.fromEntries(entries);
   }
 
   private preloadImage(src: string): Promise<void> {

@@ -1,5 +1,6 @@
-import { Component, output, input, signal } from '@angular/core';
+import { Component, output, input, signal, effect, inject } from '@angular/core';
 import { ProductDetail } from '../../models/product-detail.model';
+import { IndexedDBService } from '../../services/indexdb.service';
 
 @Component({
   selector: 'app-detail-dialog',
@@ -8,6 +9,7 @@ import { ProductDetail } from '../../models/product-detail.model';
   styleUrl: './detail-dialog.scss',
 })
 export class DetailDialog {
+  private readonly indexedDb = inject(IndexedDBService);
   // Input for product data
   product = input.required<ProductDetail>();
   hasNextProduct = input<boolean>(false);
@@ -20,6 +22,7 @@ export class DetailDialog {
 
   // Current image tracking
   currentIndex = 0;
+  cachedImages = signal<string[]>([]);
 
   // Zoom modal state
   showZoomModal = signal(false);
@@ -31,7 +34,8 @@ export class DetailDialog {
 
   // Computed properties
   get images(): string[] {
-    return this.product().images;
+    const cached = this.cachedImages();
+    return cached.length > 0 ? cached : this.product().images;
   }
 
   get currentImage(): string {
@@ -143,6 +147,26 @@ export class DetailDialog {
   // Handle mouse up
   onMouseUp(): void {
     this.isDragging = false;
+  }
+
+  constructor() {
+    effect(() => {
+      const product = this.product();
+      void this.loadCachedImages(product.images || []);
+    });
+  }
+
+  private async loadCachedImages(images: string[]): Promise<void> {
+    this.currentIndex = 0;
+    if (!images || images.length === 0) {
+      this.cachedImages.set([]);
+      return;
+    }
+
+    const cached = await Promise.all(
+      images.map(async (url) => this.indexedDb.getOrCacheImage(url))
+    );
+    this.cachedImages.set(cached.filter(Boolean));
   }
 
 }

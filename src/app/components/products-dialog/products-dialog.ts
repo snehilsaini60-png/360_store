@@ -132,15 +132,11 @@ export class ProductsDialogComponent implements AfterViewInit {
       // Load cached images for all products
       const productsWithCachedImages = await Promise.all(
         products.map(async (product) => {
-          
+          const cachedThumbnail = await this.indexedDBService.getOrCacheImage(product.thumbnailUrl);
           const cachedImages = await Promise.all(
-            product.imageUrls.map(async (url) => {
-              const cached = await this.indexedDBService.getCachedImage(url);
-              const finalUrl = cached || url;
-              return finalUrl;
-            })
+            product.imageUrls.map(async (url) => this.indexedDBService.getOrCacheImage(url))
           );
-          return { ...product, imageUrls: cachedImages };
+          return { ...product, thumbnailUrl: cachedThumbnail, imageUrls: cachedImages };
         })
       );
       
