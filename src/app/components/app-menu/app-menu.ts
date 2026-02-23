@@ -52,6 +52,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
   protected onLogout(): void {
     this.menuOpen.set(false);
     localStorage.removeItem('token');
+    localStorage.removeItem('role');
     this.router.navigate(['/login']);
   }
 

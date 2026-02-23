@@ -39,6 +39,7 @@ export class LoginComponent {
             next: async (res: LoginResponse) => {
                 if (res && res.success && res.data && res.data.token) {
                     localStorage.setItem('token', res.data.token);
+                    localStorage.setItem('role', res.data.role || '');
                     const imageQuality = this.detectImageQuality();
                     await this.assetService.preloadAll(imageQuality);
                     this.router.navigate(['/']);

@@ -73,6 +73,14 @@ export class DetailDialog {
     return this.product().stockStatus || '';
   }
 
+  get canShare(): boolean {
+    if (typeof localStorage === 'undefined') {
+      return false;
+    }
+
+    return localStorage.getItem('role') === 'business';
+  }
+
   // Navigate to next image
   nextImage(): void {
     this.currentIndex = (this.currentIndex + 1) % this.images.length;
@@ -118,6 +126,10 @@ export class DetailDialog {
   }
 
   toggleSharePanel(): void {
+    if (!this.canShare) {
+      return;
+    }
+
     this.showSharePanel.update((current) => !current);
     this.shareCopied.set(false);
   }
