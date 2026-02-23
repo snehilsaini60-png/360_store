@@ -26,11 +26,14 @@ export class DetailDialog {
 
   // Zoom modal state
   showZoomModal = signal(false);
+  showSharePanel = signal(false);
+  shareCopied = signal(false);
   zoomLevel = signal(1);
   zoomTransform = signal({ x: 0, y: 0 });
   private isDragging = false;
   private startPos = { x: 0, y: 0 };
   private currentPos = { x: 0, y: 0 };
+  private shareCopiedTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   // Computed properties
   get images(): string[] {
@@ -46,7 +49,7 @@ export class DetailDialog {
     return this.product().productCode;
   }
 
-  get sku(): string|null {
+  get sku(): string | null {
     return this.product().sku;
   }
 
@@ -114,6 +117,44 @@ export class DetailDialog {
     this.zoomTransform.set({ x: 0, y: 0 });
   }
 
+  toggleSharePanel(): void {
+    this.showSharePanel.update((current) => !current);
+    this.shareCopied.set(false);
+  }
+
+  closeSharePanel(): void {
+    this.showSharePanel.set(false);
+    this.shareCopied.set(false);
+  }
+
+  get shareLink(): string {
+    if (typeof window === 'undefined') {
+      return '';
+    }
+
+    const url = new URL('/shared-product', window.location.origin);
+    const productKey = this.product().id ?? this.productCode;
+    const encodedProductKey = btoa(String(productKey));
+    url.searchParams.set('product', String(encodedProductKey));
+
+    return url.toString();
+  }
+
+  async copyShareLink(): Promise<void> {
+    const link = this.shareLink;
+
+    if (!link || !navigator?.clipboard?.writeText) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(link);
+      this.markShareCopied();
+    } catch {
+      this.shareCopied.set(false);
+    }
+  }
+
   // Handle wheel zoom
   onWheel(event: WheelEvent): void {
     event.preventDefault();
@@ -152,8 +193,23 @@ export class DetailDialog {
   constructor() {
     effect(() => {
       const product = this.product();
+      this.showSharePanel.set(false);
+      this.shareCopied.set(false);
       void this.loadCachedImages(product.images || []);
     });
+  }
+
+  private markShareCopied(): void {
+    this.shareCopied.set(true);
+
+    if (this.shareCopiedTimeoutId) {
+      clearTimeout(this.shareCopiedTimeoutId);
+    }
+
+    this.shareCopiedTimeoutId = setTimeout(() => {
+      this.shareCopied.set(false);
+      this.showSharePanel.set(false);
+    }, 2000);
   }
 
   private async loadCachedImages(images: string[]): Promise<void> {

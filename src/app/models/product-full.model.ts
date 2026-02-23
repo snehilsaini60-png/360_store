@@ -38,3 +38,10 @@ export interface CategoriesWithProductsResponse {
     categories: CategoryWithSubcategories[];
   };
 }
+
+export interface ProductResponse {
+  success: boolean;
+  data: {
+    product: ProductFull;
+  };
+}

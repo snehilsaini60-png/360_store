@@ -32,6 +32,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
   protected showDialog = signal(false);
   protected productData = signal<ProductDetail>({
+    id: null,
     productCode: '',
     sku: '',
     description: '',
@@ -932,6 +933,7 @@ private async addNavigationArrowVideo(
     );
 
     const productDetail: ProductDetail = {
+      id: product.id,
       productCode: product.id_name,
       sku: product.sku,
       description: product.description,
@@ -985,6 +987,7 @@ private async addNavigationArrowVideo(
     );
 
     const productDetail: ProductDetail = {
+      id: product.id,
       productCode: product.id_name,
       sku: product.sku,
       description: product.description,

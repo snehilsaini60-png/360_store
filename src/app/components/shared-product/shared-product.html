@@ -1,0 +1,29 @@
+<section class="shared-product-page">
+	<div class="shared-product-card">
+		@if (loading()) {
+		<div class="shared-state">Loading product...</div>
+		}
+
+		@if (!loading() && errorMessage()) {
+		<div class="shared-state error">{{ errorMessage() }}</div>
+		}
+
+		@if (!loading() && !errorMessage() && product()) {
+		<div class="product-layout">
+			<div class="image-block">
+				<img [src]="product()!.thumbnailUrl" [alt]="product()!.name" />
+			</div>
+			<div class="content-block">
+				<h1>{{ product()!.name }}</h1>
+				<p><strong>Product Code:</strong> {{ product()!.id_name }}</p>
+				@if (product()!.sku) {
+				<p><strong>SKU:</strong> {{ product()!.sku }}</p>
+				}
+				<p><strong>Price:</strong> {{ product()!.price }}</p>
+				<p><strong>Status:</strong> {{ product()!.stock_status }}</p>
+				<p class="description">{{ product()!.description }}</p>
+			</div>
+		</div>
+		}
+	</div>
+</section>

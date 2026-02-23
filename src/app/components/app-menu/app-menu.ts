@@ -35,8 +35,8 @@ export class AppMenuComponent implements OnInit, OnDestroy {
 
   /** Show menu only on showroom page, not on login or customization. */
   private updateShowMenu(): void {
-    const url = this.router.url;
-    const isShowroom = !url.includes('/login') && !url.includes('/customization');
+    const normalizedPath = this.router.url.split('?')[0].split('#')[0];
+    const isShowroom = normalizedPath === '/' || normalizedPath === '';
     this.showMenu.set(isShowroom);
   }
 

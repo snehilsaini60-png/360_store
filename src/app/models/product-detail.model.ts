@@ -1,4 +1,5 @@
 export interface ProductDetail {
+  id: number | null;
   productCode: string;
   sku: string | null;
   description: string;
