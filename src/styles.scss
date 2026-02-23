@@ -363,7 +363,7 @@ ul.tabs li.current {
   z-index: 9999;
 }
 .close svg {
-  margin-left: -8px;
+  // margin-left: -8px;
   color: #000;
   fill: #fff;
   opacity: 1;
@@ -404,10 +404,10 @@ ul.tabs li.current {
   position: relative;
 }
 
-.close svg {
-  margin-left: -25px;
-  margin-top: -2px;
-}
+// .close svg {
+//   margin-left: -25px;
+//   margin-top: -2px;
+// }
 
 .icons {
   gap: 12px;
