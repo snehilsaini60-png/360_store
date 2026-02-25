@@ -1351,7 +1351,7 @@
 .scroll-right {
   white-space: nowrap;
   padding-right: 20px;
-  max-height: 450px;
+  max-height: 550px;
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -1440,24 +1440,27 @@
   cursor: pointer;
 }
 
-.sidebar .dropdown-toggle::after {
-  content: '\f178';
-  font-family: 'Font Awesome 6 Free';
-  font-weight: 900;
-  display: inline-block;
-  float: right;
-  margin-top: 2px;
-  border: none;
-  font-size: 18px;
-}
+// .sidebar .dropdown-toggle::after {
+//   content: '\f178';
+//   font-family: 'Font Awesome 6 Free';
+//   font-weight: 900;
+//   display: inline-block;
+//   float: right;
+//   margin-top: 2px;
+//   border: none;
+//   font-size: 18px;
+// }
 
-.sidebar .dropdown-toggle::after {
-  transform: rotate(-0deg);
-}
+// .sidebar .dropdown-toggle::after {
+//   transform: rotate(-0deg);
+// }
 
-.sidebar .dropdown-toggle[aria-expanded='true']::after {
-  transform: rotate(90deg);
-  margin-top: 3px;
+// .sidebar .dropdown-toggle[aria-expanded='true']::after {
+//   transform: rotate(90deg);
+//   margin-top: 3px;
+// }
+.dropdown-toggle::after{
+  display: none;
 }
 
 .img-dropdown1 {
