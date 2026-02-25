@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { LoadingService } from './loading.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class IndexedDBService {
+  private readonly loadingService = inject(LoadingService);
   private dbName = '360-viewer-db';
   private dbVersion = 3;
   private db: IDBDatabase | null = null;
@@ -213,6 +215,7 @@ export class IndexedDBService {
   }
 
   private async fetchBlob(url: string): Promise<Blob | null> {
+    this.loadingService.startTask();
     try {
       const response = await fetch(url);
       if (!response.ok) {
@@ -223,6 +226,8 @@ export class IndexedDBService {
     } catch (error) {
       console.warn('[Cache] Fetch error:', (error as Error).message);
       return null;
+    } finally {
+      this.loadingService.endTask();
     }
   }
 

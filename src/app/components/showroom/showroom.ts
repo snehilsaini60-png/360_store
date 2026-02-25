@@ -37,6 +37,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     sku: '',
     description: '',
     content: '',
+    is_liked: false,
     images: []
   });
 
@@ -938,7 +939,8 @@ private async addNavigationArrowVideo(
       sku: product.sku,
       description: product.description,
       content: product.description,
-      images: images
+      images: images,
+      is_liked: product.is_liked,
     };
     this.productData.set(productDetail);
     this.showDialog.set(true);
@@ -995,7 +997,8 @@ private async addNavigationArrowVideo(
       images: images,
       name: product.name,
       price: product.price,
-      stockStatus: product.stock_status
+      stockStatus: product.stock_status,
+      is_liked: product.is_liked
     };
     this.productData.set(productDetail);
   }

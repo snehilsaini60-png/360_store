@@ -50,13 +50,13 @@
             <div class="collapse" [class.show]="fabricMenuOpen()" id="menu1">
               <ul class="nav flex-column ps-3">
                 <li class="nav-item">
-                  <a class="nav-link" (click)="openCategory('solid')" [class.active]="activeCategory() === 'solid'">
+                  <a class="nav-link" (click)="openCategory('solid')" [class.active]="isCategoryMatch('solid')">
                     <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
                     <span class="img-dropdown3">Solid Colors</span>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" (click)="openCategory('pattern')" [class.active]="activeCategory() === 'pattern'">
+                  <a class="nav-link" (click)="openCategory('pattern')" [class.active]="isCategoryMatch('pattern')">
                     <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
                     <span class="img-dropdown3">Patterns</span>
                   </a>
@@ -76,7 +76,7 @@
                 @if (!(styleGroup.key.toLowerCase() === 'cuffs' && sleeveIsShort())) {
                 <li class="nav-item">
                   <a class="nav-link" (click)="openCategory(styleGroup.key)"
-                    [class.active]="activeCategory() === styleGroup.key">
+                    [class.active]="isCategoryMatch(styleGroup.key)">
                     <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
                     <span class="img-dropdown3">{{ styleGroup.key }}</span>
                   </a>
@@ -204,7 +204,7 @@
           <div class="row scroll-right">
             <!-- Solid Colors Tab -->
             @if (solidFabrics().length > 0) {
-            <div class="category-group" [class.hidden]="activeCategory() !== null && activeCategory() !== 'solid'">
+            <div class="category-group" [class.hidden]="activeCategory() !== null && isCategoryMatch('solid', false)">
               @for (fabric of solidFabrics(); track fabric.id) {
               <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
                 <div class="product-md" [class.selected]="selectedFabric()?.id === fabric.id"
@@ -228,7 +228,7 @@
             }
 
             @if (patternFabrics().length > 0) {
-            <div class="category-group" [class.hidden]="activeCategory() !== null && activeCategory() !== 'pattern'">
+            <div class="category-group" [class.hidden]="activeCategory() !== null && isCategoryMatch('pattern', false)">
               @for (fabric of patternFabrics(); track fabric.id) {
               <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
                 <div class="product-md" [class.selected]="selectedFabric()?.id === fabric.id"
@@ -253,7 +253,7 @@
             <!-- Style Options - Show when a style category is selected -->
             @for (styleGroup of styles() | keyvalue; track styleGroup.key) {
             @if (styleGroup.value && styleGroup.value.length > 0) {
-            <div class="category-group" [class.hidden]="activeCategory() !== styleGroup.key">
+            <div class="category-group" [class.hidden]="isCategoryMatch(styleGroup.key, false)">
               @for (style of styleGroup.value; track style.id) {
               <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
                 <div class="product-md" [class.selected]="selectedStyles()[styleGroup.key]?.id === style.id"

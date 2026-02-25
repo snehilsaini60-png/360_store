@@ -11,4 +11,5 @@ export class AppSetting {
     `${AppSetting.apiBaseUrl}api/v1/products/${product}`;
   public static garmentTypeUrl = (type: string) =>
     `${AppSetting.apiBaseUrl}api/v1/garment-types/${type}`;
+  public static likeProductUrl = AppSetting.apiBaseUrl + 'api/v1/products/like';
 }

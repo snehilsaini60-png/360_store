@@ -1,10 +1,5 @@
-@if (loadingService.isLoading() && !isOnLoginRoute()) {
-<div class="global-loading-overlay">
-  <div class="loading-spinner">
-    <div class="spinner"></div>
-    <p>Loading...</p>
-  </div>
+<div class="global-loading-bar" [class.active]="loadingService.isLoading() && !isOnLoginRoute()">
+  <div class="global-loading-bar__progress"></div>
 </div>
-}
 <app-menu></app-menu>
 <router-outlet></router-outlet>

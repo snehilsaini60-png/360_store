@@ -248,10 +248,40 @@ section {
   align-items: center;
 }
 
+.like-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  outline: none;
+
+  svg {
+    transition: fill 0.3s ease, filter 0.3s ease;
+  }
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.8);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &.liked svg {
+    fill: #dc3545;
+    color: #dc3545;
+  }
+}
+
 .share-panel {
   position: absolute;
-  top: 52px;
-  right: 15px;
+  right: 6px;
   z-index: 10;
   width: min(360px, calc(100% - 30px));
   display: flex;
@@ -259,10 +289,9 @@ section {
   gap: 8px;
   background: #fff;
   border-radius: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
   padding: 8px;
-
+    bottom: 60px;
   input {
     flex: 1;
     min-width: 0;

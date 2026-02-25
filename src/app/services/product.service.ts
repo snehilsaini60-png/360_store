@@ -25,4 +25,8 @@ export class ProductService {
   getProduct(product: string): Observable<ProductResponse> {
     return this.http.get<ProductResponse>(AppSetting.productUrl(product));
   }
+
+  likeProduct(productId: string): Observable<any> {
+    return this.http.post<any>(AppSetting.likeProductUrl, { product_id: productId });
+  }
 }

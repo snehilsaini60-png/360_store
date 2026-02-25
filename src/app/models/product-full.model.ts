@@ -17,6 +17,7 @@ export interface ProductFull {
   subcategory_name: string;
   company_name: string;
   is_global: boolean;
+  is_liked: boolean;
 }
 
 export interface SubcategoryWithProducts {

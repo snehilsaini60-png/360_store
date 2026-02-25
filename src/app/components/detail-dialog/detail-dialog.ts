@@ -1,6 +1,7 @@
 import { Component, output, input, signal, effect, inject } from '@angular/core';
 import { ProductDetail } from '../../models/product-detail.model';
 import { IndexedDBService } from '../../services/indexdb.service';
+import { ProductService } from '../../services/product.service';
 
 @Component({
   selector: 'app-detail-dialog',
@@ -9,9 +10,13 @@ import { IndexedDBService } from '../../services/indexdb.service';
   styleUrl: './detail-dialog.scss',
 })
 export class DetailDialog {
+  private static readonly LIKE_STORAGE_PREFIX = 'liked-product:';
   private readonly indexedDb = inject(IndexedDBService);
+  private readonly productService = inject(ProductService);
   // Input for product data
   product = input.required<ProductDetail>();
+  isLiking = signal(false);
+  isLiked = signal(false);
   hasNextProduct = input<boolean>(false);
   hasPreviousProduct = input<boolean>(false);
 
@@ -94,6 +99,28 @@ export class DetailDialog {
   // Select image by index (thumbnail click)
   selectImage(index: number): void {
     this.currentIndex = index;
+  }
+
+  // Like/favorite the product or unlike if already liked
+  likeProduct(): void {
+    if (this.isLiking()) return;
+
+    this.isLiking.set(true);
+    const productId = this.product().id;
+
+    this.productService.likeProduct(productId?.toString() || '').subscribe({
+      next: (response) => {
+        console.log('Product like status toggled successfully', response);
+        const nextLiked = !this.isLiked();
+        this.isLiked.set(nextLiked);
+        this.persistLikedState(this.product(), nextLiked);
+        this.isLiking.set(false);
+      },
+      error: (error) => {
+        console.error('Error toggling product like status', error);
+        this.isLiking.set(false);
+      }
+    });
   }
 
   // Close the dialog
@@ -207,8 +234,58 @@ export class DetailDialog {
       const product = this.product();
       this.showSharePanel.set(false);
       this.shareCopied.set(false);
+      this.isLiked.set(this.getInitialLikedState(product));
       void this.loadCachedImages(product.images || []);
     });
+  }
+
+  private getInitialLikedState(product: ProductDetail): boolean {
+    const persisted = this.readPersistedLikedState(product);
+    if (persisted !== null) {
+      return persisted;
+    }
+
+    return !!product.is_liked;
+  }
+
+  private getLikeStorageKey(product: ProductDetail): string | null {
+    const keyPart = product.id ?? product.productCode;
+    if (keyPart === null || keyPart === undefined || keyPart === '') {
+      return null;
+    }
+
+    return `${DetailDialog.LIKE_STORAGE_PREFIX}${String(keyPart)}`;
+  }
+
+  private readPersistedLikedState(product: ProductDetail): boolean | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    const storageKey = this.getLikeStorageKey(product);
+    if (!storageKey) {
+      return null;
+    }
+
+    const value = localStorage.getItem(storageKey);
+    if (value === null) {
+      return null;
+    }
+
+    return value === 'true';
+  }
+
+  private persistLikedState(product: ProductDetail, liked: boolean): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    const storageKey = this.getLikeStorageKey(product);
+    if (!storageKey) {
+      return;
+    }
+
+    localStorage.setItem(storageKey, String(liked));
   }
 
   private markShareCopied(): void {

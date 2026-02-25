@@ -8,4 +8,5 @@ export interface ProductDetail {
   name?: string;
   price?: string;
   stockStatus?: string;
+  is_liked: Boolean;
 }

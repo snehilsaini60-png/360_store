@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { IndexedDBService } from './indexdb.service';
+import { LoadingService } from './loading.service';
 
 /**
  * Service to preload all assets required for the 3D showroom.
@@ -10,6 +11,7 @@ import { IndexedDBService } from './indexdb.service';
 export class ShowroomAssetService {
   private readonly imgBase = environment.panoramaImageBasePath || '/';
   private readonly indexedDb = inject(IndexedDBService);
+  private readonly loadingService = inject(LoadingService);
   private preloaded = false;
 
   /**
@@ -111,20 +113,32 @@ export class ShowroomAssetService {
 
   private preloadImage(src: string): Promise<void> {
     return new Promise<void>((resolve) => {
+      this.loadingService.startTask();
       const img = new Image();
-      img.onload = () => resolve();
-      img.onerror = () => resolve();
+      const complete = () => {
+        this.loadingService.endTask();
+        resolve();
+      };
+      img.onload = complete;
+      img.onerror = complete;
       img.src = src;
     });
   }
 
   private preloadVideo(src: string): Promise<void> {
     return new Promise<void>((resolve) => {
+      this.loadingService.startTask();
       const video = document.createElement('video');
       video.preload = 'auto';
       video.muted = true;
 
-      const loadHandler = () => resolve();
+      let finished = false;
+      const loadHandler = () => {
+        if (finished) return;
+        finished = true;
+        this.loadingService.endTask();
+        resolve();
+      };
       video.addEventListener('canplaythrough', loadHandler, { once: true });
       video.addEventListener('error', loadHandler, { once: true });
 
