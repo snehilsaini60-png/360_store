@@ -1,7 +1,8 @@
 <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow mob-show">
 
-  <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse"
-    data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+  <button class="navbar-toggler position-absolute d-md-none" type="button" 
+    (click)="toggleSidebar()" [class.collapsed]="!sidebarOpen()"
+    aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
   </button>
 
@@ -13,7 +14,8 @@
 
   <div class="row">
     <!-- Left Sidebar -->
-    <nav id="sidebarMenu" class="left-sidebar col-md-4 col-lg-2 d-md-block sidebar collapse sidebar-bg p-0">
+    <nav id="sidebarMenu" class="left-sidebar col-md-4 col-lg-2 d-md-block sidebar sidebar-bg p-0"
+      [class.show]="sidebarOpen()" [class.collapse]="!sidebarOpen()">
       <!-- <div class="sidebar-header">
     </div> -->
       <div class="top-hadding">

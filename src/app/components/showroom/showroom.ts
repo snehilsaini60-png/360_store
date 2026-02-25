@@ -529,7 +529,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
     // 2️⃣ Add trousersBox Infospot for Vest category
     const trousersBox = new PANOLENS.Infospot(9, trousersUrl, false);
-    trousersBox.position.set(11, -2, 7);
+    trousersBox.position.set(11, -1.4, 7);
     trousersBox.addHoverText(' ', 1);
     trousersBox.element.id = "infospot-trousers";
     trousersBox.addEventListener('click', () => {
@@ -539,7 +539,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
     // 2️⃣ Add tiesBox Infospot for Vest category
     const tiesBox = new PANOLENS.Infospot(4, tiesUrl, false);
-    tiesBox.position.set(11, 0, 0.7);
+    tiesBox.position.set(11, 0.5, 0.7);
     tiesBox.addHoverText(' ', 1);
     tiesBox.element.id = "infospot-ties";
     tiesBox.addEventListener('click', () => {
@@ -549,7 +549,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
     // 2️⃣ Add tiesBox Infospot for Vest category
     const suitsBox = new PANOLENS.Infospot(9, suitsUrl, false);
-    suitsBox.position.set(20, 0.5, -10);
+    suitsBox.position.set(20, 1.1, -10);
     suitsBox.addHoverText(' ', 1);
     suitsBox.element.id = "infospot-suits";
     suitsBox.addEventListener('click', () => {
@@ -559,7 +559,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
     // 2️⃣ Add jacketBox Infospot for Vest category
     const jacketBox = new PANOLENS.Infospot(7, jackets03Url, false);
-    jacketBox.position.set(10.3, -2.3, 5);
+    jacketBox.position.set(10.3, -1.7, 5);
     jacketBox.addHoverText(' ', 1);
     jacketBox.element.id = "infospot-jackets";
     jacketBox.addEventListener('click', () => {
@@ -576,7 +576,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
       this.openProductsDialog('cat_party_&_celebration');
     });
     this.panoramas['Hotspot03'].add(party_celebration);
-    
+
     // 2️⃣ Add styleTipsBox Infospot for Style Tips category
     const styleTipsBox = new PANOLENS.Infospot(6, styleTipsUrl, false);
     styleTipsBox.position.set(-0.8, -1, 8);
@@ -711,7 +711,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     });
   }
 
-private async addNavigationArrowVideo(
+  private async addNavigationArrowVideo(
     fromHotspot: string,
     toHotspot: string,
     x: number,
@@ -736,7 +736,7 @@ private async addNavigationArrowVideo(
 
     // Create infospot with video texture
     const arrow = new PANOLENS.Infospot(400);
-    
+
     // Wait for video to load
     await new Promise<void>((resolve) => {
       const loadHandler = () => {
@@ -744,11 +744,11 @@ private async addNavigationArrowVideo(
         videoTexture.needsUpdate = true;
         arrow.material.map = videoTexture;
         arrow.material.needsUpdate = true;
-        
+
         video.play().catch(err => console.warn('Video autoplay failed:', err));
         resolve();
       };
-      
+
       if (video.readyState >= 2) {
         loadHandler();
       } else {

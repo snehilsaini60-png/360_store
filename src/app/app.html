@@ -1,5 +1,12 @@
 <div class="global-loading-bar" [class.active]="loadingService.isLoading() && !isOnLoginRoute()">
-  <div class="global-loading-bar__progress"></div>
+  <div class="global-loading-bar__progress">
+    <div class="loading-info">
+      <div class="loading-percentage">LOADING {{ loadingProgress() }}%</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" [style.width.%]="loadingProgress()"></div>
+    </div>
+  </div>
 </div>
 <app-menu></app-menu>
 <router-outlet></router-outlet>
