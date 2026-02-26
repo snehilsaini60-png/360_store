@@ -1,4 +1,4 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, signal, inject, OnInit, OnDestroy } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, startWith } from 'rxjs/operators';
@@ -11,10 +11,35 @@ import { AppMenuComponent } from './components/app-menu/app-menu';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {
+export class App implements OnInit, OnDestroy {
   protected readonly title = signal('360-viewer');
   protected readonly loadingService = inject(LoadingService);
   private readonly router = inject(Router);
+  protected readonly loadingProgress = signal<number>(0);
+  private progressInterval: any;
+
+  ngOnInit(): void {
+    this.startProgressAnimation();
+  }
+
+  ngOnDestroy(): void {
+    if (this.progressInterval) {
+      clearInterval(this.progressInterval);
+    }
+  }
+
+  private startProgressAnimation(): void {
+    let progress = 0;
+    this.progressInterval = setInterval(() => {
+      if (this.loadingService.isLoading()) {
+        progress = Math.min(progress + Math.random() * 25, 95);
+        this.loadingProgress.set(Math.round(progress));
+      } else {
+        progress = 0;
+        this.loadingProgress.set(0);
+      }
+    }, 400);
+  }
 
   protected readonly isOnLoginRoute = toSignal(
     this.router.events.pipe(

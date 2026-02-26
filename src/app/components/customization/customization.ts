@@ -42,6 +42,7 @@ export class Customization implements AfterViewInit, OnDestroy {
   protected contrastMenuOpen = signal<boolean>(false);
   protected shirtViewSide = signal<'front' | 'back'>('front');
   protected meshListVisible = signal<boolean>(false);
+  protected sidebarOpen = signal<boolean>(false);
   /** Dev-only: show mesh visibility checkboxes (enabled when not in production) */
   protected isDev = !environment.production;
   private styleMeshes: { [slotKey: string]: THREE.Group } = {};
@@ -98,6 +99,10 @@ ngOnInit(): void {
 
   protected toggleMeshList(): void {
     this.meshListVisible.update(visible => !visible);
+  }
+
+  protected toggleSidebar(): void {
+    this.sidebarOpen.set(!this.sidebarOpen());
   }
 
   switchTab(tab: 'fabric' | 'style' | 'contrast' | 'measurements'): void {
