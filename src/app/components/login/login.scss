@@ -1,200 +1,207 @@
 body {
-	font-size: 16px;
-	color: #000;
-	font-style: normal;
-	background: url("/public/images/bg.jpg") no-repeat !important;
-	background-repeat: no-repeat;
-	background-attachment: fixed;
-	background-position: top;
-	background-size: 100% auto;
+  font-size: 16px;
+  color: #000;
+  font-style: normal;
+  background: url('/public/images/bg.jpg') no-repeat !important;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: top;
+  background-size: 100% auto;
 }
 
-
 .login-contenor {
-	padding-right: 32px;
+  padding-right: 32px;
 }
 
 .login-contenor .logo {
-	width: 100%;
-	text-align: center;
-	padding-bottom: 20px;
+  width: 100%;
+  text-align: center;
+  padding-bottom: 20px;
 }
 
 .login-contenor .logo img {
-	width: 290px;
+  width: 290px;
 }
 
 .login-contenor label {
-	font-size: 15px;
+  font-size: 15px;
 }
 
 .login-contenor .form-control {
-	height: auto;
-	width: 100%;
-	border-radius: 30px;
-	border: 0px;
-	padding: 15px 15px;
-	margin-bottom: 25px;
-	background-color: #b8a78e !important;
-	font-family: "Georgia Italic";
-	font-size: 18px;
-	box-sizing: border-box;
-	box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
-	-webkit-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
-	-moz-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
-	width: 100%;
+  height: auto;
+  width: 100%;
+  border-radius: 30px;
+  border: 0px;
+  padding: 15px 15px;
+  margin-bottom: 25px;
+  background-color: #b8a78e !important;
+  font-family: 'Georgia Italic';
+  font-size: 18px;
+  box-sizing: border-box;
+  box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
+  -webkit-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
+  -moz-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
+  width: 100%;
 }
 
 .login-contenor .btn-box {
-	text-align: center;
+  text-align: center;
 }
 
 .btn.btn-primary {
-	height: auto;
-	border-radius: 30px;
-	border: 0px;
-	padding: 15px 35px;
-	margin-bottom: 15px;
-	background-color: #7e7567 !important;
-	color: #fff;
-	margin: 0px auto;
-	font-family: "Georgia Italic";
-	font-size: 18px;
-	box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
-	-webkit-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
-	-moz-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
-	cursor: pointer;
-	transition:
-		background-color 0.3s ease,
-		color 0.3s ease,
-		box-shadow 0.3s ease;
+  height: auto;
+  border-radius: 30px;
+  border: 0px;
+  padding: 15px 35px;
+  margin-bottom: 15px;
+  background-color: #7e7567 !important;
+  color: #fff;
+  margin: 0px auto;
+  font-family: 'Georgia Italic';
+  font-size: 18px;
+  box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
+  -webkit-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
+  -moz-box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .btn.btn-primary:hover {
-	background-color: #1d1411 !important;
+  background-color: #1d1411 !important;
 }
 
 input:focus {
-	outline: none;
-	border: none;
+  outline: none;
+  border: none;
 }
 
 ::placeholder {
-	color: #000;
+  color: #000;
 }
 
 ::-webkit-input-placeholder {
-	color: #000;
+  color: #000;
 }
 
 /* Chrome, Edge */
 :-ms-input-placeholder {
-	color: #000;
+  color: #000;
 }
 
 /* IE */
 
 .login-splash-screen {
-	display: flex;
-	justify-content: center;
+  display: flex;
+  justify-content: center;
 }
 
 .splash-logo {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	width: 100%;
-	min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
 
-	img {
-		width: 290px;
-	}
+  img {
+    width: 290px;
+  }
 }
 
 .splash-error {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 16px;
-	padding: 24px;
-	text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
 }
 
 .parent {
-	margin: 230px auto 0px;
-	width: 450px;
-	height: auto;
-	box-sizing: border-box;
+  margin: 230px auto 0px;
+  width: 450px;
+  height: auto;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  background-color: #b8a78e !important; /* same as default */
+  color: #000 !important;
+  box-shadow: none !important;
+}
+.fomr-bar, input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #b8a78e inset !important;
+  -webkit-text-fill-color: #000 !important;
 }
 
 @media screen and (max-width: 1300px) {
-	.login-contenor {
-		padding-right: 0px;
-	}
+  .login-contenor {
+    padding-right: 0px;
+  }
 
-	.parent {
-		width: 340px;
-		padding-right: 30px;
-		margin: 190px auto 0px;
-	}
-	.login-contenor .logo img,
-	.splash-logo img {
-		width: 200px;
-	}
+  .parent {
+    width: 340px;
+    padding-right: 30px;
+    margin: 190px auto 0px;
+  }
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 200px;
+  }
 
-	body {
-		background-size: 120% auto;
-	}
+  body {
+    background-size: 120% auto;
+  }
 }
 
 @media screen and (max-width: 1300px) {
-	body {
-		background-size: cover;
-		background-position: top;
-	}
+  body {
+    background-size: cover;
+    background-position: top;
+  }
 }
 
 @media screen and (max-width: 1024px) {
-	.login-contenor .logo img,
-	.splash-logo img {
-		width: 200px;
-	}
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 200px;
+  }
 
-	body {
-		background-size: auto 100%;
-		background-size: cover;
-		background-position: top;
-	}
+  body {
+    background-size: auto 100%;
+    background-size: cover;
+    background-position: top;
+  }
 }
 
 @media only screen and (max-width: 980px) and (orientation: landscape) {
-	.parent {
-		margin: 70px auto 0px;
-	}
+  .parent {
+    margin: 70px auto 0px;
+  }
 
-	.login-contenor .logo img,
-	.splash-logo img {
-		width: 180px;
-	}
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 180px;
+  }
 }
 
 @media only screen and (max-width: 980px) and (orientation: portrait) {
-	.parent {
-		margin: 260px auto 0px;
-	}
+  .parent {
+    margin: 260px auto 0px;
+  }
 
-	.login-contenor .logo img,
-	.splash-logo img {
-		width: 180px !important;
-	}
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 180px !important;
+  }
 }
 
 @media screen and (max-width: 440px) {
-	.parent {
-		margin: 170px auto 0px;
-		padding-right: 10px;
-		padding-left: 10px;
-	}
+  .parent {
+    margin: 170px auto 0px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
 }
-
-
