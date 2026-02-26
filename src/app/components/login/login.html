@@ -8,7 +8,7 @@
 
         <form [formGroup]="loginService.form" (ngSubmit)="onSubmit()">
           <input type="text" formControlName="username" maxlength="50"  placeholder="Email or Username" required
-            [class]="'form-control mb-4 fomr-bar' + (loginService.form.get('username')?.invalid && (loginService.form.get('username')?.touched || loginService.form.get('username')?.dirty) ? ' is-invalid' : '')" />
+            [class]="'form-control2 mb-4 fomr-bar' + (loginService.form.get('username')?.invalid && (loginService.form.get('username')?.touched || loginService.form.get('username')?.dirty) ? ' is-invalid' : '')" />
           @if (loginService.form.get('username')?.invalid && (loginService.form.get('username')?.touched || loginService.form.get('username')?.dirty)) {
             <div class="text-danger mb-2">
               @if (loginService.form.get('username')?.errors?.['required']) {
@@ -20,7 +20,7 @@
             </div>
           }
           <input type="password" formControlName="password" maxlength="50" placeholder="Password" required
-            [class]="'form-control mb-4 fomr-bar' + (loginService.form.get('password')?.invalid && (loginService.form.get('password')?.touched || loginService.form.get('password')?.dirty) ? ' is-invalid' : '')" />
+            [class]="'form-control2 mb-4 fomr-bar' + (loginService.form.get('password')?.invalid && (loginService.form.get('password')?.touched || loginService.form.get('password')?.dirty) ? ' is-invalid' : '')" />
           @if (loginService.form.get('password')?.invalid && (loginService.form.get('password')?.touched || loginService.form.get('password')?.dirty)) {
             <div class="text-danger mb-2">
               @if (loginService.form.get('password')?.errors?.['required']) {

@@ -1,98 +1,160 @@
-.global-loading-bar {
-  position: fixed;
+#preloader {
   top: 0;
   left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9997;
+  position: fixed;
+  background: url('/public/images/bg.jpg') no-repeat center center fixed;
+  background-size: cover;
+  font-family: 'Georgia Italic', Georgia, serif;
   width: 100%;
   height: 100%;
-  z-index: 99999;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(30, 30, 30, 0.95);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  visibility: hidden;
+  -webkit-transition: opacity 400ms ease, visibility 400ms ease;
+  -moz-transition: opacity 400ms ease, visibility 400ms ease;
+  transition: opacity 400ms ease, visibility 400ms ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(29, 20, 17, 0.85);
+    z-index: -1;
+  }
 
   &.active {
     opacity: 1;
+    visibility: visible;
   }
 
-  .global-loading-bar__progress {
+  &.success {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .preload-wrapper {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    position: absolute;
+    width: 100%;
+    height: 200px;
+    margin: auto;
+    overflow: hidden;
+  }
+
+  .preload-percentage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    text-align: center;
+  }
+
+  .preload-percentage-inner {
+    background: #7e7567;
+    height: 4px;
+    position: absolute;
+    bottom: 42px;
+    width: 75%;
+    margin: auto;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    border-radius: 2px;
+    box-shadow: 7px 9px 5px 2px rgba(0, 0, 0, 0.37);
+  }
+
+  .preload-percentage-title {
+    font-family: 'Georgia Italic', Georgia, serif;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 14px;
+    color: #b8a78e;
+    display: block;
+    letter-spacing: 0.3em;
+    position: absolute;
+    width: 100%;
+    bottom: 0;
+    line-height: 2.4;
+    text-transform: uppercase;
+  }
+
+  .preload-percentage-loading {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    position: absolute;
+    background: #4a7c4a;
+    width: 0;
+    -webkit-transition: width 200ms ease;
+    -moz-transition: width 200ms ease;
+    transition: width 200ms ease;
+  }
+
+  svg {
     position: relative;
-    width: 90%;
-    max-width: 500px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 30px;
+    width: 500px;
+    height: 150px;
+    margin: auto;
+    display: block;
+  }
 
-    .progress-bar-bg {
-      position: relative;
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
-      overflow: hidden;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+  .text {
+    font-family: 'Georgia Italic', Georgia, serif;
+    font-size: 72px;
+    letter-spacing: 6px;
+    -webkit-fill: #b8a78e;
+    fill: #b8a78e;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  #preloader {
+    .preload-wrapper {
+      height: 160px;
     }
 
-    .progress-bar-fill {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      background: linear-gradient(90deg, #2f7ef7 0%, #7a5af8 100%);
-      border-radius: 4px;
-      box-shadow: 0 0 10px rgba(47, 126, 247, 0.6);
-      transition: width 0.3s ease;
-
-      &::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          rgba(255, 255, 255, 0.3),
-          transparent
-        );
-        animation: shimmer 2s infinite;
-      }
+    svg {
+      width: 350px;
+      height: 100px;
     }
 
-    .loading-info {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      color: #ffffff;
-
-      .loading-message {
-        font-size: 14px;
-        font-weight: 500;
-        letter-spacing: 1px;
-        color: #cccccc;
-      }
-
-      .loading-percentage {
-        font-size: 24px;
-        font-weight: 700;
-        color: #2f7ef7;
-        font-variant-numeric: tabular-nums;
-      }
+    .text {
+      font-size: 56px;
+      letter-spacing: 4px;
     }
   }
 }
 
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
+@media screen and (max-width: 480px) {
+  #preloader {
+    .preload-wrapper {
+      height: 130px;
+    }
+
+    .preload-percentage-title {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+    }
+
+    svg {
+      width: 280px;
+      height: 80px;
+    }
+
+    .text {
+      font-size: 42px;
+      letter-spacing: 3px;
+    }
   }
 }
