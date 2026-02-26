@@ -332,7 +332,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     if (controls) {
       controls.enableZoom = true;
       controls.minFov = 40;  // minimum zoom-in (lower = more zoom in)
-      controls.maxFov = 70;  // maximum zoom-out (higher = further out)
+      controls.maxFov = 65;  // maximum zoom-out (higher = further out)
       controls.zoomSpeed = 0.8;
     }
 

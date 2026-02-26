@@ -46,7 +46,6 @@ export class Customization implements AfterViewInit, OnDestroy {
   /** Dev-only: show mesh visibility checkboxes (enabled when not in production) */
   protected isDev = !environment.production;
   private styleMeshes: { [slotKey: string]: THREE.Group } = {};
-  private styleMeshCategoryBySlot: { [slotKey: string]: string } = {};
   private selectedMeshesByStyle: { [styleCategory: string]: string[] } = {};
   private raycaster = new THREE.Raycaster();
   private mouse = new THREE.Vector2();
@@ -105,20 +104,16 @@ ngOnInit(): void {
     this.sidebarOpen.set(!this.sidebarOpen());
   }
 
+  protected isCategoryMatch(category: string, shouldMatch = true): boolean {
+    const isMatch = this.activeCategory() === category;
+    return shouldMatch ? isMatch : !isMatch;
+  }
+
   switchTab(tab: 'fabric' | 'style' | 'contrast' | 'measurements'): void {
     this.activeTab.set(tab);
     // clear active category/sub-selection when switching main tab
     this.activeCategory.set(null);
     this.selectedSubFabricId.set(null);
-  }
-
-  protected setDefaultCategory(category: string = 'solid'): void {
-    this.activeCategory.set(category);
-  }
-
-  protected isCategoryMatch(category: string, shouldMatch = true): boolean {
-    const isMatch = this.activeCategory() === category;
-    return shouldMatch ? isMatch : !isMatch;
   }
 
   // Open a top-level category and show its subcategory list in the sidebar
@@ -138,7 +133,6 @@ ngOnInit(): void {
     }
   }
 
-  // Toggle the Fabric sidebar menu open/closed (adds/removes `show` class)
   protected toggleFabricMenu(): void {
     this.fabricMenuOpen.set(!this.fabricMenuOpen());
     // If toggling fabric menu open, close style menu
@@ -169,16 +163,6 @@ ngOnInit(): void {
       this.styleMenuOpen.set(false);
       this.activeTab.set('contrast');
     }
-  }
-
-  // Select a fabric from the sidebar subcategory list and show its products
-  protected selectFabricSub(fabric: Fabric): void {
-    if (!fabric) return;
-    this.selectedSubFabricId.set(fabric.id as any || null);
-    // Also set as currently selected fabric for compatibility with existing logic
-    this.selectedFabric.set(fabric);
-    // Show the product listing area (ensure main content is visible)
-    this.activeTab.set('fabric');
   }
 
   toggleMeshPicker(): void {
@@ -235,7 +219,7 @@ ngOnInit(): void {
           this.selectedFabric.set(null);
 
           // Default the sidebar to show Solid Colors on first load
-          this.setDefaultCategory('solid');
+          this.activeCategory.set('solid');
           this.activeTab.set('fabric');
 
           // Use the original mesh URL directly
@@ -828,9 +812,9 @@ ngOnInit(): void {
     const solids = this.solidFabrics();
     const patterns = this.patternFabrics();
     if (solids.find(s => s.id === fabric.id)) {
-      this.setDefaultCategory('solid');
+      this.activeCategory.set('solid');
     } else if (patterns.find(p => p.id === fabric.id)) {
-      this.setDefaultCategory('pattern');
+      this.activeCategory.set('pattern');
     }
 
     this.isFabricLoading.set(true);
@@ -958,15 +942,8 @@ ngOnInit(): void {
     // Preserve all previously selected styles' flags by reapplying accumulated TRUE flags
     this.applyAccumulatedStyleFlags();
 
-    this.enforceCuffButtonVisibility(styleKey, style);
-    this.enforceSleeveVariantVisibility(styleKey, style);
-    this.enforceCollarVariantVisibility(styleKey, style);
-
     const meshUrl = this.buildCompleteMeshUrl(style);
-    const slotKey = style.slot_key || styleKey;
-    const normalizedCategory = this.normalizeStyleCategory(styleKey);
-
-    this.removeStyleMeshesByCategory(styleKey, slotKey);
+    const slotKey = style.slot_key;
 
     // Check if mesh_url is valid (not just base storage URL)
     const hasValidMeshUrl = meshUrl &&
@@ -976,7 +953,20 @@ ngOnInit(): void {
 
     if (!hasValidMeshUrl) {
       // Remove any existing mesh from this slot
-      this.removeStyleMeshBySlot(slotKey);
+      if (this.styleMeshes[slotKey]) {
+        this.model.remove(this.styleMeshes[slotKey]);
+        this.styleMeshes[slotKey].traverse((child: any) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (Array.isArray(child.material)) {
+              child.material.forEach((mat: any) => mat.dispose());
+            } else {
+              child.material.dispose();
+            }
+          }
+        });
+        delete this.styleMeshes[slotKey];
+      }
 
       return;
     }
@@ -985,9 +975,10 @@ ngOnInit(): void {
     loader.load(
       meshUrl,
       (gltf) => {
-        const latestSelected = this.selectedStyles()[styleKey];
-        if (!latestSelected || latestSelected.id !== style.id) {
-          gltf.scene.traverse((child: any) => {
+        // Remove previous mesh from this slot if exists
+        if (this.styleMeshes[slotKey]) {
+          this.model.remove(this.styleMeshes[slotKey]);
+          this.styleMeshes[slotKey].traverse((child: any) => {
             if (child.geometry) child.geometry.dispose();
             if (child.material) {
               if (Array.isArray(child.material)) {
@@ -997,18 +988,11 @@ ngOnInit(): void {
               }
             }
           });
-          return;
         }
-
-        this.removeStyleMeshesByCategory(styleKey, slotKey);
-
-        // Remove previous mesh from this slot if exists
-        this.removeStyleMeshBySlot(slotKey);
 
         // Add new style mesh
         const styleMesh = gltf.scene;
         this.styleMeshes[slotKey] = styleMesh;
-        this.styleMeshCategoryBySlot[slotKey] = normalizedCategory;
 
         // Apply current fabric to the new mesh
         const currentFabric = this.selectedFabric();
@@ -1017,9 +1001,6 @@ ngOnInit(): void {
         }
 
         this.model.add(styleMesh);
-        this.enforceCuffButtonVisibility(styleKey, style);
-        this.enforceSleeveVariantVisibility(styleKey, style);
-        this.enforceCollarVariantVisibility(styleKey, style);
       },
       undefined,
       (error) => {
@@ -1458,140 +1439,6 @@ ngOnInit(): void {
     return normalized === 'cuff' || normalized === 'cuffs';
   }
 
-  private isCollarCategory(styleKey: string): boolean {
-    const normalized = this.normalizeStyleCategory(styleKey);
-    return normalized === 'collar' || normalized === 'collars';
-  }
-
-  private enforceCuffButtonVisibility(styleKey: string, style: Style): void {
-    if (!this.model || !this.isCuffCategory(styleKey)) {
-      return;
-    }
-
-    const styleName = (style?.name ?? '').toLowerCase();
-    const isOneButton = /(\b1\b|one)\s*button/.test(styleName);
-    const isTwoButton = /(\b2\b|two)\s*button/.test(styleName);
-
-    if (!isOneButton && !isTwoButton) {
-      return;
-    }
-
-    this.model.traverse((child: any) => {
-      if (!child.isMesh || !child.name) {
-        return;
-      }
-
-      const meshName = child.name.toLowerCase().replace(/_/g, '-');
-      if (isOneButton && meshName.includes('cuffs-2-button')) {
-        child.visible = false;
-      }
-      if (isTwoButton && meshName.includes('cuffs-1-button')) {
-        child.visible = false;
-      }
-    });
-  }
-
-  private enforceSleeveVariantVisibility(styleKey: string, style: Style): void {
-    if (!this.model || !this.isSleeveCategory(styleKey)) {
-      return;
-    }
-
-    const styleName = (style?.name ?? '').toLowerCase();
-    const isShort = /short|half/.test(styleName);
-    const isLong = /long/.test(styleName);
-
-    if (!isShort && !isLong) {
-      return;
-    }
-
-    this.model.traverse((child: any) => {
-      if (!child.isMesh || !child.name) {
-        return;
-      }
-
-      const meshName = child.name.toLowerCase().replace(/_/g, '-');
-      
-      if (isShort) {
-        // Hide long/full sleeve variants
-        if (meshName.includes('sleeve') && (meshName.includes('long') || meshName.includes('full'))) {
-          child.visible = false;
-        }
-        // Hide ALL cuff-related meshes for short/half sleeves
-        if (meshName.includes('cuff')) {
-          child.visible = false;
-        }
-      }
-      
-      if (isLong) {
-        // Hide short/half sleeve variants
-        if (meshName.includes('sleeve') && (meshName.includes('short') || meshName.includes('half'))) {
-          child.visible = false;
-        }
-      }
-    });
-
-    // For short sleeves, also remove any loaded cuff style meshes
-    if (isShort) {
-      Object.keys(this.styleMeshes)
-        .filter((slotKey) => this.normalizeStyleCategory(slotKey).includes('cuff'))
-        .forEach((slotKey) => this.removeStyleMeshBySlot(slotKey));
-      
-      this.cuffVisible.set(false);
-    }
-    
-    if (isLong) {
-      this.cuffVisible.set(true);
-    }
-  }
-
-  private enforceCollarVariantVisibility(styleKey: string, style: Style): void {
-    if (!this.model || !this.isCollarCategory(styleKey)) {
-      return;
-    }
-
-    const normalizedCategory = this.normalizeStyleCategory(styleKey);
-    const currentStyleId = style?.id;
-    
-    // Get all collar-related meshes from the model
-    const allCollarMeshes: string[] = [];
-    this.model.traverse((child: any) => {
-      if (child.isMesh && child.name) {
-        const meshName = child.name.toLowerCase().replace(/_/g, '-');
-        if (meshName.includes('collar')) {
-          allCollarMeshes.push(child.name);
-        }
-      }
-    });
-
-    // Hide all collar meshes first
-    this.model.traverse((child: any) => {
-      if (child.isMesh && child.name && allCollarMeshes.includes(child.name)) {
-        child.visible = false;
-      }
-    });
-
-    // Then show only COLLAR meshes that match the current style's flags
-    if (style.style_flags) {
-      const trueFlagKeys = Object.keys(style.style_flags).filter(key => style.style_flags![key] === true);
-      
-      trueFlagKeys.forEach(flagKey => {
-        const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
-        
-        this.model.traverse((child: any) => {
-          if (child.isMesh && child.name) {
-            const meshName = child.name.toLowerCase().replace(/_/g, '-');
-            
-            // Show meshes that match this flag AND are collar meshes only
-            if (allCollarMeshes.includes(child.name) && 
-                (meshName.includes(normalizedFlag) || normalizedFlag.includes(meshName))) {
-              child.visible = true;
-            }
-          }
-        });
-      });
-    }
-  }
-
   private removeStyleMeshBySlot(slotKey: string): void {
     const mesh = this.styleMeshes[slotKey];
     if (!mesh) return;
@@ -1609,23 +1456,6 @@ ngOnInit(): void {
     });
 
     delete this.styleMeshes[slotKey];
-    delete this.styleMeshCategoryBySlot[slotKey];
-  }
-
-  private removeStyleMeshesByCategory(styleCategory: string, exceptSlotKey?: string): void {
-    const normalizedCategory = this.normalizeStyleCategory(styleCategory);
-    if (!normalizedCategory) {
-      return;
-    }
-
-    Object.keys(this.styleMeshCategoryBySlot)
-      .filter((slotKey) => {
-        if (exceptSlotKey && slotKey === exceptSlotKey) {
-          return false;
-        }
-        return this.styleMeshCategoryBySlot[slotKey] === normalizedCategory;
-      })
-      .forEach((slotKey) => this.removeStyleMeshBySlot(slotKey));
   }
 
   /**
@@ -1690,20 +1520,6 @@ ngOnInit(): void {
     this.model.traverse((child: any) => {
       if (child.isMesh && child.name && meshesToShow.includes(child.name)) {
         child.visible = true;
-      }
-    });
-
-    // Re-enforce sleeve/cuff/collar constraints after accumulated flags
-    Object.keys(selected).forEach((styleKey) => {
-      const style = selected[styleKey];
-      if (style && this.isSleeveCategory(styleKey)) {
-        this.enforceSleeveVariantVisibility(styleKey, style);
-      }
-      if (style && this.isCuffCategory(styleKey)) {
-        this.enforceCuffButtonVisibility(styleKey, style);
-      }
-      if (style && this.isCollarCategory(styleKey)) {
-        this.enforceCollarVariantVisibility(styleKey, style);
       }
     });
   }

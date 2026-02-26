@@ -1,8 +1,7 @@
 <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow mob-show">
 
-  <button class="navbar-toggler position-absolute d-md-none" type="button" 
-    (click)="toggleSidebar()" [class.collapsed]="!sidebarOpen()"
-    aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+  <button class="navbar-toggler position-absolute d-md-none" type="button" (click)="toggleSidebar()"
+    [class.collapsed]="!sidebarOpen()" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
   </button>
 
@@ -172,12 +171,17 @@
       </div>
       @if (meshListVisible()) {
       <div class="mesh-list">
-        <h4>Meshes</h4>
+        <h4>Meshes (Debug)</h4>
         @if (meshesInfo.length > 0) {
         <div class="mesh-items">
           @for (m of meshesInfo; track m.name) {
           <div class="mesh-item">
+            <div class="mesh-color-swatch" [style.background-color]="m.color || '#ffffff'" 
+              [title]="'Color: ' + (m.color || '#ffffff')"></div>
             <div class="mesh-name">{{ m.name }}</div>
+            <div class="mesh-info-debug">
+              <small>{{ m.color || 'white' }}</small>
+            </div>
             <div class="mesh-status">
               <label class="toggle-switch">
                 <input type="checkbox" [checked]="m.visible"
