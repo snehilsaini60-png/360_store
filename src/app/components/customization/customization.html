@@ -31,14 +31,6 @@
           <span>Tailor Made Shirts</span>
         </div>
       </div>
-      <!-- <ul class="menu-section">
-      <div class="menu-item" [class.active]="activeTab() === 'fabric'" (click)="switchTab('fabric')">FABRIC</div>
-      <div class="menu-item" [class.active]="activeTab() === 'style'" (click)="switchTab('style')">STYLE</div>
-      <div class="menu-item" [class.active]="activeTab() === 'contrast'" (click)="switchTab('contrast')">COLOR CONTRAST
-      </div>
-      <div class="menu-item" [class.active]="activeTab() === 'measurements'" (click)="switchTab('measurements')">
-        MEASUREMENTS</div>
-    </ul> -->
 
       <div class="position-sticky pt-3">
         <ul class="nav flex-column sidebar-menu">
@@ -89,10 +81,26 @@
             </div>
           </li>
           <li class="nav-item dropdown">
-            <!-- (click)="switchTab('contrast')" -->
-            <a class="nav-link link-1" [class.active]="activeTab() === 'contrast'">
+
+            <a class="nav-link link-1" (click)="switchTab('contrast')" [class.active]="activeTab() === 'contrast'">
               <span class="img-dropdown1"><img src="images/menu-3.png" alt="My Image" /></span>
               Color Contrast</a>
+            <div class="collapse" [class.show]="contrastMenuOpen()" id="menu3">
+              <ul class="nav flex-column ps-3">
+                <li class="nav-item">
+                  <a class="nav-link" (click)="openCategory('solid')" [class.active]="isCategoryMatch('solid')">
+                    <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
+                    <span class="img-dropdown3">Solid Colors</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" (click)="openCategory('pattern')" [class.active]="isCategoryMatch('pattern')">
+                    <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
+                    <span class="img-dropdown3">Patterns</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
         </ul>
       </div>
@@ -126,40 +134,41 @@
       </div>
       } -->
       @if (activeTab() === 'contrast') {
-      <div class="contrast-section">
-        <!--   <h3>COLOR CONTRAST</h3>
-
-      @if (blendShapes.length > 0) {
-      <div class="controls-list">
-        @for (b of blendShapes; track b.meshName + b.shapeName) {
-        <div class="control-item">
-          <div class="control-label">
-            <span class="label-text">{{ b.shapeName }}</span>
+      <!-- <div class="contrast-section">
+        <h3>COLOR CONTRAST</h3> -->
+      <!-- 
+        @if (blendShapes.length > 0) {
+        <div class="controls-list">
+          @for (b of blendShapes; track b.meshName + b.shapeName) {
+          <div class="control-item">
+            <div class="control-label">
+              <span class="label-text">{{ b.shapeName }}</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="b.value > 0"
+                (change)="toggleBlendShape(b.meshName, b.index, $any($event.target).checked)" />
+              <span class="toggle-slider"></span>
+            </label>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" [checked]="b.value > 0"
-              (change)="toggleBlendShape(b.meshName, b.index, $any($event.target).checked)" />
-            <span class="toggle-slider"></span>
-          </label>
+          }
         </div>
-        }
-      </div>
-      } -->
+        } -->
 
-        @if (blendShapes.length === 0) {
+      <!-- @if (blendShapes.length === 0) {
         <div class="no-controls">
           <p>⚠️ No customization options available</p>
         </div>
-        }
-      </div>
-      } @if (activeTab() === 'measurements') {
+        } -->
+      <!-- </div> -->
+      }
+      <!-- @if (activeTab() === 'measurements') {
       <div class="measurements-section">
         <h3>MEASUREMENTS</h3>
         <div class="no-controls">
           <p>📏 Measurements feature coming soon</p>
         </div>
       </div>
-      }
+      } -->
 
       <!-- Dev-only: Mesh visibility checkboxes -->
       @if (isDev) {
@@ -176,7 +185,7 @@
         <div class="mesh-items">
           @for (m of meshesInfo; track m.name) {
           <div class="mesh-item">
-            <div class="mesh-color-swatch" [style.background-color]="m.color || '#ffffff'" 
+            <div class="mesh-color-swatch" [style.background-color]="m.color || '#ffffff'"
               [title]="'Color: ' + (m.color || '#ffffff')"></div>
             <div class="mesh-name">{{ m.name }}</div>
             <div class="mesh-info-debug">
