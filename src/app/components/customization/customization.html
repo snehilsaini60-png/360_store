@@ -216,6 +216,11 @@
     <div class="col-md-8 ms-sm-auto col-xxl-10 col-xl-9 col-lg-9 main-content-col">
       <div class="main-content-wrapper">
         <div class="product-block">
+          @if (activeTab() === 'contrast') {
+          <div class="contrast-content">
+          </div>
+          }
+          @if (activeTab() !== 'contrast') {
           <div class="row scroll-right">
             <!-- Solid Colors Tab -->
             @if (solidFabrics().length > 0) {
@@ -291,6 +296,7 @@
             }
             }
           </div>
+          }
         </div>
 
         <div class="shirt-block">
