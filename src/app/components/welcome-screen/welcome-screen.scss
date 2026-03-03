@@ -1,0 +1,141 @@
+body {
+  font-size: 16px;
+  color: #000;
+  font-style: normal;
+  background: url('/public/images/bg.jpg') no-repeat !important;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: top;
+  background-size: 100% auto;
+}
+
+.login-contenor {
+  padding-right: 32px;
+}
+
+.login-contenor .logo {
+  width: 100%;
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.login-contenor .logo img {
+  width: 290px;
+}
+.splash-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+
+  img {
+    width: 290px;
+  }
+}
+
+.splash-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.splash-loader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  color: #fff;
+}
+
+.parent {
+  margin: 230px auto 0px;
+  width: 450px;
+  height: auto;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  background-color: #b8a78e !important; /* same as default */
+  color: #000 !important;
+  box-shadow: none !important;
+}
+.fomr-bar, input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #b8a78e inset !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+@media screen and (max-width: 1300px) {
+  .login-contenor {
+    padding-right: 0px;
+  }
+
+  .parent {
+    width: 340px;
+    padding-right: 30px;
+    margin: 190px auto 0px;
+  }
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 200px;
+  }
+
+  body {
+    background-size: 120% auto;
+  }
+}
+
+@media screen and (max-width: 1300px) {
+  body {
+    background-size: cover;
+    background-position: top;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 200px;
+  }
+
+  body {
+    background-size: auto 100%;
+    background-size: cover;
+    background-position: top;
+  }
+}
+
+@media only screen and (max-width: 980px) and (orientation: landscape) {
+  .parent {
+    margin: 70px auto 0px;
+  }
+
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 180px;
+  }
+}
+
+@media only screen and (max-width: 980px) and (orientation: portrait) {
+  .parent {
+    margin: 260px auto 0px;
+  }
+
+  .login-contenor .logo img,
+  .splash-logo img {
+    width: 180px !important;
+  }
+}
+
+@media screen and (max-width: 440px) {
+  .parent {
+    margin: 170px auto 0px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}

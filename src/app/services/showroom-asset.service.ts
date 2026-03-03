@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { IndexedDBService } from './indexdb.service';
 import { LoadingService } from './loading.service';
+import { OfflineService } from './offline.service';
 
 /**
  * Service to preload all assets required for the 3D showroom.
@@ -12,6 +13,7 @@ export class ShowroomAssetService {
   private readonly imgBase = environment.panoramaImageBasePath || '/';
   private readonly indexedDb = inject(IndexedDBService);
   private readonly loadingService = inject(LoadingService);
+  private readonly offlineService = inject(OfflineService);
   private preloaded = false;
 
   /**
@@ -105,6 +107,18 @@ export class ShowroomAssetService {
 
   async getAssetUrlMap(imageQuality: '4K' | '8K' = '8K'): Promise<Record<string, string>> {
     const urls = this.getShowroomAssetUrls(imageQuality);
+
+    // When online there is no benefit to resolving blob URLs; just return
+    // original strings and trigger background caching.  When offline the
+    // IndexedDB service will return blob URLs (or fall back to the original
+    // string if nothing is cached).
+    if (this.offlineService.isOnline()) {
+      urls.forEach(u => {
+        this.indexedDb.cacheShowroomAsset(u).catch(() => {});
+      });
+      return Object.fromEntries(urls.map(u => [u, u] as const));
+    }
+
     const entries = await Promise.all(
       urls.map(async (url) => [url, await this.indexedDb.getOrCacheShowroomAssetUrl(url)] as const)
     );

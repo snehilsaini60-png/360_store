@@ -266,6 +266,10 @@ export class Showroom implements AfterViewInit, OnDestroy {
       try {
         if (!this.assetService.isPreloaded()) {
           await this.assetService.preloadAll(this.imageQuality);
+        } else {
+          // Assets already preloaded from login/welcome, hide splash immediately
+          this.splashFadeOut.set(true);
+          setTimeout(() => this.showSplashOverlay.set(false), 100);
         }
 
         this.initPanoramaViewer();
@@ -285,7 +289,13 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
     if (!container) return;
 
-    const assetUrlMap = await this.assetService.getAssetUrlMap(this.imageQuality);
+    // if we're online there's no need to look up a blob URL map – we
+    // can just pass through the original addresses.  offlineService tells
+    // us when we're offline so we can lazily build a map only when needed.
+    const assetUrlMap = this.offlineService.isOnline()
+      ? {}
+      : await this.assetService.getAssetUrlMap(this.imageQuality);
+
     const resolveAsset = (url: string) => assetUrlMap[url] ?? url;
 
     const hotspot01Url = resolveAsset(`${this.imgBase}images/Hotspot-01-${this.imageQuality}.mp4`);

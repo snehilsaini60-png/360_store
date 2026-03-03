@@ -119,6 +119,16 @@ input:focus {
   text-align: center;
 }
 
+.splash-loader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  color: #fff;
+}
+
 .parent {
   margin: 230px auto 0px;
   width: 450px;

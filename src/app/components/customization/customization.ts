@@ -700,6 +700,29 @@ ngOnInit(): void {
     }
   }
 
+  /**
+   * Returns true if fabric (color/pattern) should be applied to this mesh.
+   * Per API: fabric applies only to material mt keys where allowed_flags[mt_key] === true.
+   * When allowed_flags is empty/undefined, applies to all meshes (backward compatibility).
+   */
+  private shouldApplyFabricToMesh(child: any, fabric: Fabric): boolean {
+    const flags = fabric.allowed_flags;
+    if (!flags || Object.keys(flags).length === 0) {
+      return true;
+    }
+    const allowedKeys = Object.keys(flags).filter((k) => flags[k] === true);
+    if (allowedKeys.length === 0) {
+      return false;
+    }
+    const meshName = (child.name || '').toLowerCase().replace(/[-_]/g, '');
+    const materialName = (child.material?.name || '').toLowerCase().replace(/[-_]/g, '');
+    const combined = meshName + '|' + materialName;
+    return allowedKeys.some((key) => {
+      const nk = key.toLowerCase().replace(/[-_]/g, '');
+      return combined.includes(nk) || meshName.includes(nk) || materialName.includes(nk);
+    });
+  }
+
   // Apply fabric to the model
   protected applyFabric(fabric: Fabric): void {
     if (!this.model) {
@@ -739,9 +762,9 @@ ngOnInit(): void {
     let loadingCount = 0;
     let loadedCount = 0;
 
-    // Count meshes that need texture loading
+    // Count meshes that need texture loading (only mt keys where allowed_flags allows)
     this.model.traverse((child: any) => {
-      if (child.isMesh && child.material && fabric.pattern_image) {
+      if (child.isMesh && child.material && fabric.pattern_image && this.shouldApplyFabricToMesh(child, fabric)) {
         loadingCount++;
       }
     });
@@ -752,7 +775,7 @@ ngOnInit(): void {
     }
 
     this.model.traverse((child: any) => {
-      if (child.isMesh && child.material) {
+      if (child.isMesh && child.material && this.shouldApplyFabricToMesh(child, fabric)) {
         // If fabric has a pattern image, load it as texture
         if (fabric.pattern_image) {
           const textureUrl = fabric.pattern_image;
@@ -1028,12 +1051,12 @@ ngOnInit(): void {
     );
   }
 
-  // Helper method to apply fabric to a specific mesh
+  // Helper method to apply fabric to a specific mesh (only mt keys allowed by fabric.allowed_flags)
   private applyFabricToMesh(mesh: THREE.Group, fabric: Fabric): void {
     const textureLoader = new THREE.TextureLoader();
 
     mesh.traverse((child: any) => {
-      if (child.isMesh && child.material) {
+      if (child.isMesh && child.material && this.shouldApplyFabricToMesh(child, fabric)) {
         // If fabric has a pattern image, load it as texture
         if (fabric.pattern_image) {
           const textureUrl = fabric.pattern_image;
@@ -1752,7 +1775,7 @@ ngOnInit(): void {
     }
   }
 
-  // Apply texture with current tiling values
+  // Apply texture with current tiling values (only mt keys allowed by fabric.allowed_flags)
   private applyFabricTexture(): void {
     const fabric = this.selectedFabric();
     if (!this.model || !fabric || !fabric.pattern_image) return;
@@ -1764,15 +1787,15 @@ ngOnInit(): void {
     let loadingCount = 0;
     let loadedCount = 0;
 
-    // Count meshes that need texture loading
+    // Count meshes that need texture loading (only mt keys where allowed_flags allows)
     this.model.traverse((child: any) => {
-      if (child.isMesh && child.material) {
+      if (child.isMesh && child.material && this.shouldApplyFabricToMesh(child, fabric)) {
         loadingCount++;
       }
     });
 
     this.model.traverse((child: any) => {
-      if (child.isMesh && child.material) {
+      if (child.isMesh && child.material && this.shouldApplyFabricToMesh(child, fabric)) {
         textureLoader.load(
           textureUrl,
           (texture) => {
