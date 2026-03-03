@@ -13,7 +13,7 @@ import { GarmentData, Fabric, Style } from '../../models/garment.model';
   selector: 'app-customization',
   templateUrl: './customization.html',
   styleUrls: ['./customization.scss'],
-  imports: [KeyValuePipe, CommonModule]
+  imports: [KeyValuePipe, CommonModule],
 })
 export class Customization implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
@@ -60,7 +60,7 @@ export class Customization implements AfterViewInit, OnDestroy {
   private clock = new THREE.Clock();
   private imgBase = environment.panoramaImageBasePath;
   private readonly cameraRadius = 1.5; // Reduced from 2.2 to bring camera closer
-  private readonly cameraHeight = .2;
+  private readonly cameraHeight = 0.2;
   private readonly cameraMinDistance = 0.8; // Reduced from 1.1 to allow closer zoom
   private readonly cameraMaxDistance = 2.5; // Increased from 1.8 for more flexibility
   private readonly cameraMinPolarAngle = Math.PI / 8;
@@ -70,8 +70,8 @@ export class Customization implements AfterViewInit, OnDestroy {
 
   /** Maps style category to view position. Categories not in map default to 'front'. */
   private static readonly STYLE_TO_VIEW_POSITION: Record<string, 'front' | 'back'> = {
-    'cuffs': 'back',
-    'back': 'back',
+    cuffs: 'back',
+    back: 'back',
   };
   private cameraTransition?: {
     startAngle: number;
@@ -87,10 +87,9 @@ export class Customization implements AfterViewInit, OnDestroy {
   blendShapes: { meshName: string; shapeName: string; index: number; value: number }[] = [];
   isLoading: boolean = true;
   protected isFabricLoading = signal<boolean>(false);
-ngOnInit(): void {
-  console.log(this.isDev);
-  
-}
+  ngOnInit(): void {
+    console.log(this.isDev);
+  }
   protected goBackToShowroom(): void {
     sessionStorage.removeItem('fromCustomization');
     this.showroomState.setPendingHotspot('Hotspot01');
@@ -98,7 +97,7 @@ ngOnInit(): void {
   }
 
   protected toggleMeshList(): void {
-    this.meshListVisible.update(visible => !visible);
+    this.meshListVisible.update((visible) => !visible);
   }
 
   protected toggleSidebar(): void {
@@ -174,7 +173,7 @@ ngOnInit(): void {
   // Select a fabric from the sidebar subcategory list and show its products
   protected selectFabricSub(fabric: Fabric): void {
     if (!fabric) return;
-    this.selectedSubFabricId.set(fabric.id as any || null);
+    this.selectedSubFabricId.set((fabric.id as any) || null);
     // Also set as currently selected fabric for compatibility with existing logic
     this.selectedFabric.set(fabric);
     // Show the product listing area (ensure main content is visible)
@@ -184,7 +183,6 @@ ngOnInit(): void {
   toggleMeshPicker(): void {
     this.meshPickerActive.set(!this.meshPickerActive());
   }
-
 
   ngAfterViewInit(): void {
     // Save flag that we're on customization page
@@ -203,7 +201,7 @@ ngOnInit(): void {
     (this as any)._popstateHandler = handlePopState;
 
     // Get customization type from route parameter
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const type = params['type'] || 'shirt';
       this.customizationType.set(type);
 
@@ -215,14 +213,12 @@ ngOnInit(): void {
     setTimeout(() => {
       this.initThreeJS();
     }, 100);
-
   }
 
   private loadGarmentData(type: string): void {
     this.isLoading = true;
     this.garmentService.getGarmentByType(type).subscribe({
       next: (response) => {
-
         if (response.data && response.data.length > 0) {
           const data = response.data[0];
           this.garmentData.set(data);
@@ -249,17 +245,21 @@ ngOnInit(): void {
         this.isLoading = false;
         // Fallback to default model if API fails
         this.loadModel(`${this.imgBase}images/model-view.glb`);
-      }
+      },
     });
   }
-
 
   // Build complete mesh URL from style object
   private buildCompleteMeshUrl(style: Style): string {
     let meshUrl = style.mesh_url;
 
     // If mesh_url is incomplete (just /storage or /storage/), construct the proper path
-    if (!meshUrl || meshUrl === '/storage' || meshUrl === '/storage/' || !meshUrl.includes('.glb')) {
+    if (
+      !meshUrl ||
+      meshUrl === '/storage' ||
+      meshUrl === '/storage/' ||
+      !meshUrl.includes('.glb')
+    ) {
       // Construct full URL using style key and id
       // Pattern: https://store360.24livehost.com/storage/meshes/[key]-[id].glb
       const styleKey = style.key || style.name?.toLowerCase().replace(/\s+/g, '-');
@@ -293,24 +293,21 @@ ngOnInit(): void {
 
     // Load environment texture for lighting and reflections only (not visible as background)
     const textureLoader = new THREE.TextureLoader();
-    textureLoader.load(
-      `${this.imgBase}images/studio_small_09.jpg`,
-      (texture) => {
-        texture.mapping = THREE.EquirectangularReflectionMapping;
-        (texture as any).encoding = THREE.sRGBEncoding;
-        // Only set environment for lighting/reflections, not background
-        this.scene.environment = texture;
-        // Lower environment contribution for accurate solid colors
-        (this.scene as any).environmentIntensity = 0.4;
-      }
-    );
+    textureLoader.load(`${this.imgBase}images/studio_small_09.jpg`, (texture) => {
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      (texture as any).encoding = THREE.sRGBEncoding;
+      // Only set environment for lighting/reflections, not background
+      this.scene.environment = texture;
+      // Lower environment contribution for accurate solid colors
+      (this.scene as any).environmentIntensity = 0.4;
+    });
 
     // Camera
     this.camera = new THREE.PerspectiveCamera(
       100, // Reduced FOV from 42 to make model appear larger
       container.clientWidth / container.clientHeight,
       0.1,
-      1000
+      1000,
     );
     this.camera.position.set(0, 0.3, 1.5); // Moved camera closer and adjusted height
 
@@ -318,7 +315,7 @@ ngOnInit(): void {
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
-      alpha: true // Enable alpha channel for transparency
+      alpha: true, // Enable alpha channel for transparency
     });
     // Clear with alpha to ensure transparency works
     this.renderer.setClearColor(0x000000, 0); // Clear color with 0 opacity
@@ -460,25 +457,14 @@ ngOnInit(): void {
           }
         });
 
-
-
-
-
-
-        meshNames.forEach((name, index) => {
-
-        });
+        meshNames.forEach((name, index) => {});
 
         // Show cuff mesh visibility status
 
-
-        Object.keys(cuffVisibilityStatus).forEach(meshName => {
+        Object.keys(cuffVisibilityStatus).forEach((meshName) => {
           const status = cuffVisibilityStatus[meshName];
           const icon = status ? '✓ Visible' : '✗ Hidden';
-
         });
-
-
 
         // Center the model, set control target, and ensure default zoom
         this.centerModel();
@@ -510,7 +496,7 @@ ngOnInit(): void {
       undefined,
       () => {
         this.isLoading = false;
-      }
+      },
     );
   }
 
@@ -532,7 +518,7 @@ ngOnInit(): void {
     const clampedDistance = THREE.MathUtils.clamp(
       this.cameraRadius,
       this.cameraMinDistance,
-      this.cameraMaxDistance
+      this.cameraMaxDistance,
     );
     this.updateCameraPosition(this.frontViewAngle, clampedDistance, this.cameraHeight);
     this.controls.target.set(0, 0, 0);
@@ -598,9 +584,7 @@ ngOnInit(): void {
     });
 
     // Update the stored value for UI binding
-    const blendShape = this.blendShapes.find(
-      b => b.meshName === meshName && b.index === index
-    );
+    const blendShape = this.blendShapes.find((b) => b.meshName === meshName && b.index === index);
     if (blendShape) {
       blendShape.value = value;
     }
@@ -636,14 +620,12 @@ ngOnInit(): void {
       if (child.isMesh) {
         idx++;
         const meshName = child.name || `Mesh_${idx}`;
-        const shaderType = child.material ? (child.material.type || 'Unknown') : 'Unknown';
+        const shaderType = child.material ? child.material.type || 'Unknown' : 'Unknown';
         this.meshesInfo.push({ name: meshName, visible: !!child.visible, shader: shaderType });
       }
     });
 
-    this.meshesInfo = this.meshesInfo
-      .slice()
-      .sort((a, b) => a.name.localeCompare(b.name));
+    this.meshesInfo = this.meshesInfo.slice().sort((a, b) => a.name.localeCompare(b.name));
   }
 
   private animate(timestamp?: number): void {
@@ -791,14 +773,14 @@ ngOnInit(): void {
               if (loadedCount === loadingCount) {
                 this.isFabricLoading.set(false);
               }
-            }
+            },
           );
         }
         // If fabric has only color code, apply solid color
         else if (fabric.color_code) {
-          const materials: THREE.Material[] = (Array.isArray(child.material)
-            ? child.material
-            : [child.material]) as THREE.Material[];
+          const materials: THREE.Material[] = (
+            Array.isArray(child.material) ? child.material : [child.material]
+          ) as THREE.Material[];
           const colorCode = fabric.color_code as string;
 
           materials.forEach((material: THREE.Material) => {
@@ -827,9 +809,9 @@ ngOnInit(): void {
     // Ensure center grid is showing the correct category for this fabric
     const solids = this.solidFabrics();
     const patterns = this.patternFabrics();
-    if (solids.find(s => s.id === fabric.id)) {
+    if (solids.find((s) => s.id === fabric.id)) {
       this.setDefaultCategory('solid');
-    } else if (patterns.find(p => p.id === fabric.id)) {
+    } else if (patterns.find((p) => p.id === fabric.id)) {
       this.setDefaultCategory('pattern');
     }
 
@@ -855,10 +837,10 @@ ngOnInit(): void {
       const allStyles = this.styles();
       const styleOptions = allStyles['Style'];
       if (styleOptions) {
-        const normalStraight = styleOptions.find(s => s.name === 'Normal/Straight');
+        const normalStraight = styleOptions.find((s) => s.name === 'Normal/Straight');
         if (normalStraight) {
           // Update selected styles
-          const updatedStyles = { ...currentStyles, [styleKey]: style, 'Style': normalStraight };
+          const updatedStyles = { ...currentStyles, [styleKey]: style, Style: normalStraight };
           this.selectedStyles.set(updatedStyles);
           // Apply the Normal/Straight style
           this.applyStyle('Style', normalStraight, false);
@@ -969,10 +951,8 @@ ngOnInit(): void {
     this.removeStyleMeshesByCategory(styleKey, slotKey);
 
     // Check if mesh_url is valid (not just base storage URL)
-    const hasValidMeshUrl = meshUrl &&
-      meshUrl !== '/storage' &&
-      meshUrl !== '/storage/' &&
-      meshUrl.includes('.glb');
+    const hasValidMeshUrl =
+      meshUrl && meshUrl !== '/storage' && meshUrl !== '/storage/' && meshUrl.includes('.glb');
 
     if (!hasValidMeshUrl) {
       // Remove any existing mesh from this slot
@@ -1024,7 +1004,7 @@ ngOnInit(): void {
       undefined,
       (error) => {
         console.error(`Failed to load mesh for style "${style.name}" from URL: ${meshUrl}`, error);
-      }
+      },
     );
   }
 
@@ -1037,31 +1017,28 @@ ngOnInit(): void {
         // If fabric has a pattern image, load it as texture
         if (fabric.pattern_image) {
           const textureUrl = fabric.pattern_image;
-          textureLoader.load(
-            textureUrl,
-            (texture) => {
-              texture.wrapS = THREE.RepeatWrapping;
-              texture.wrapT = THREE.RepeatWrapping;
-              texture.repeat.set(this.uvTilingX(), this.uvTilingY());
-              (texture as any).encoding = THREE.sRGBEncoding;
+          textureLoader.load(textureUrl, (texture) => {
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.wrapT = THREE.RepeatWrapping;
+            texture.repeat.set(this.uvTilingX(), this.uvTilingY());
+            (texture as any).encoding = THREE.sRGBEncoding;
 
-              if (child.material.map) {
-                child.material.map.dispose();
-              }
-              child.material.map = texture;
-              child.material.color = new THREE.Color(0xffffff);
-              // Make material transparent
-              child.material.transparent = true;
-              child.material.opacity = 1.0; // Adjust this value (0.0 = fully transparent, 1.0 = fully opaque)
-              child.material.needsUpdate = true;
+            if (child.material.map) {
+              child.material.map.dispose();
             }
-          );
+            child.material.map = texture;
+            child.material.color = new THREE.Color(0xffffff);
+            // Make material transparent
+            child.material.transparent = true;
+            child.material.opacity = 1.0; // Adjust this value (0.0 = fully transparent, 1.0 = fully opaque)
+            child.material.needsUpdate = true;
+          });
         }
         // If fabric has only color code, apply solid color
         else if (fabric.color_code) {
-          const materials: THREE.Material[] = (Array.isArray(child.material)
-            ? child.material
-            : [child.material]) as THREE.Material[];
+          const materials: THREE.Material[] = (
+            Array.isArray(child.material) ? child.material : [child.material]
+          ) as THREE.Material[];
           const colorCode = fabric.color_code as string;
 
           materials.forEach((material: THREE.Material) => {
@@ -1098,7 +1075,6 @@ ngOnInit(): void {
     materialAny.envMapIntensity = 0;
     materialAny.reflectivity = 0;
     materialAny.needsUpdate = true;
-
   }
 
   /**
@@ -1135,7 +1111,7 @@ ngOnInit(): void {
     const radius = THREE.MathUtils.clamp(
       Math.sqrt(x * x + z * z),
       this.cameraMinDistance,
-      this.cameraMaxDistance
+      this.cameraMaxDistance,
     );
     this.controls.target.set(0, 0, 0);
     this.cameraTransition = {
@@ -1144,7 +1120,7 @@ ngOnInit(): void {
       duration,
       startTime: performance.now(),
       radius,
-      startHeight: y
+      startHeight: y,
     };
   }
 
@@ -1163,7 +1139,8 @@ ngOnInit(): void {
 
   private updateCameraTransition(timestamp?: number): void {
     if (!this.cameraTransition || timestamp === undefined) return;
-    const { startAngle, deltaAngle, duration, startTime, radius, startHeight } = this.cameraTransition;
+    const { startAngle, deltaAngle, duration, startTime, radius, startHeight } =
+      this.cameraTransition;
     const elapsed = timestamp - startTime;
     const progress = Math.min(elapsed / duration, 1);
     const currentAngle = startAngle + deltaAngle * progress;
@@ -1175,7 +1152,11 @@ ngOnInit(): void {
     }
   }
 
-  private updateCameraPosition(angle: number, radius = this.cameraRadius, height = this.cameraHeight): void {
+  private updateCameraPosition(
+    angle: number,
+    radius = this.cameraRadius,
+    height = this.cameraHeight,
+  ): void {
     if (!this.camera) return;
     const x = Math.sin(angle) * radius;
     const z = Math.cos(angle) * radius;
@@ -1239,7 +1220,11 @@ ngOnInit(): void {
     if (this.isDev) {
       console.groupCollapsed('applyStyleFlags', styleCategory, styleFlags);
       if (previousCategoryMeshes.length) {
-        console.log('previous meshes for style category', normalizedStyleCategory, previousCategoryMeshes);
+        console.log(
+          'previous meshes for style category',
+          normalizedStyleCategory,
+          previousCategoryMeshes,
+        );
       }
     }
 
@@ -1254,10 +1239,6 @@ ngOnInit(): void {
       console.log('before applyStyleFlags visible meshes', beforeVisible);
     }
 
-
-
-
-
     // Collect all mesh names from the model
     const allModelMeshes: string[] = [];
     this.model.traverse((child: any) => {
@@ -1266,30 +1247,26 @@ ngOnInit(): void {
       }
     });
 
-
-
     // Find which flags are TRUE in the API response
-    const trueFlagKeys = Object.keys(styleFlags).filter(key => styleFlags[key] === true);
-    const falseFlagKeys = Object.keys(styleFlags).filter(key => styleFlags[key] === false);
-
-
-
+    const trueFlagKeys = Object.keys(styleFlags).filter((key) => styleFlags[key] === true);
+    const falseFlagKeys = Object.keys(styleFlags).filter((key) => styleFlags[key] === false);
 
     // Match TRUE flags with mesh names (exact match or contains match)
     const meshesToShow: string[] = [];
-    trueFlagKeys.forEach(flagKey => {
+    trueFlagKeys.forEach((flagKey) => {
       const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
 
-      allModelMeshes.forEach(meshName => {
+      allModelMeshes.forEach((meshName) => {
         const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
 
         // Check for exact match or if mesh name contains the flag
-        if (normalizedMeshName === normalizedFlag ||
+        if (
+          normalizedMeshName === normalizedFlag ||
           normalizedMeshName.includes(normalizedFlag) ||
-          normalizedFlag.includes(normalizedMeshName)) {
+          normalizedFlag.includes(normalizedMeshName)
+        ) {
           if (!meshesToShow.includes(meshName)) {
             meshesToShow.push(meshName);
-
           }
         }
       });
@@ -1298,22 +1275,21 @@ ngOnInit(): void {
       console.log('meshesToShow from TRUE flags', meshesToShow);
     }
 
-
-
     // Match FALSE flags with mesh names to hide
     const meshesToHide: string[] = [];
-    falseFlagKeys.forEach(flagKey => {
+    falseFlagKeys.forEach((flagKey) => {
       const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
 
-      allModelMeshes.forEach(meshName => {
+      allModelMeshes.forEach((meshName) => {
         const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
 
-        if (normalizedMeshName === normalizedFlag ||
+        if (
+          normalizedMeshName === normalizedFlag ||
           normalizedMeshName.includes(normalizedFlag) ||
-          normalizedFlag.includes(normalizedMeshName)) {
+          normalizedFlag.includes(normalizedMeshName)
+        ) {
           if (!meshesToHide.includes(meshName)) {
             meshesToHide.push(meshName);
-
           }
         }
       });
@@ -1322,36 +1298,32 @@ ngOnInit(): void {
       console.log('meshesToHide from FALSE flags', meshesToHide);
     }
 
-
-
     // Get meshes that belong to the current style category
     const categoryMeshes: string[] = [];
     if (styleCategory) {
       const normalizedCategory = styleCategory.toLowerCase().replace(/\s+/g, '-');
 
-      allModelMeshes.forEach(meshName => {
+      allModelMeshes.forEach((meshName) => {
         const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
 
         // Check if mesh name contains words from the category
         const categoryWords = normalizedCategory.split('-');
-        const matchesCategory = categoryWords.some(word =>
-          word.length > 2 && normalizedMeshName.includes(word)
+        const matchesCategory = categoryWords.some(
+          (word) => word.length > 2 && normalizedMeshName.includes(word),
         );
 
         if (matchesCategory) {
           categoryMeshes.push(meshName);
         }
       });
-
-
     }
     if (this.isDev) {
       console.log('meshes in current style category', categoryMeshes);
-      const outsideShow = meshesToShow.filter(m => !categoryMeshes.includes(m));
+      const outsideShow = meshesToShow.filter((m) => !categoryMeshes.includes(m));
       if (outsideShow.length) {
         console.log('meshesToShow outside category (will still apply)', outsideShow);
       }
-      const outsideHide = meshesToHide.filter(m => !categoryMeshes.includes(m));
+      const outsideHide = meshesToHide.filter((m) => !categoryMeshes.includes(m));
       if (outsideHide.length) {
         console.log('meshesToHide outside category (will still apply)', outsideHide);
       }
@@ -1381,7 +1353,11 @@ ngOnInit(): void {
         } else {
           // no explicit flag; still obey category-only rule (hide unmentioned meshes when there
           // are true flags in this category)
-          if (categoryMeshes.length > 0 && trueFlagKeys.length > 0 && categoryMeshes.includes(child.name)) {
+          if (
+            categoryMeshes.length > 0 &&
+            trueFlagKeys.length > 0 &&
+            categoryMeshes.includes(child.name)
+          ) {
             newVis = false;
           }
         }
@@ -1407,7 +1383,7 @@ ngOnInit(): void {
             child.morphTargetInfluences[index] = targetValue;
 
             const blendShape = this.blendShapes.find(
-              b => b.meshName === child.name && b.shapeName === flagKey
+              (b) => b.meshName === child.name && b.shapeName === flagKey,
             );
             if (blendShape) {
               blendShape.value = targetValue;
@@ -1419,7 +1395,7 @@ ngOnInit(): void {
 
     if (normalizedStyleCategory) {
       this.selectedMeshesByStyle[normalizedStyleCategory] = meshesToShow.filter(
-        (meshName) => !meshesToHide.includes(meshName)
+        (meshName) => !meshesToHide.includes(meshName),
       );
     }
 
@@ -1435,13 +1411,12 @@ ngOnInit(): void {
         }
       });
       console.log('after applyStyleFlags visible meshes', afterVisible);
-      const added = afterVisible.filter(n => !beforeVisible.includes(n));
-      const removed = beforeVisible.filter(n => !afterVisible.includes(n));
+      const added = afterVisible.filter((n) => !beforeVisible.includes(n));
+      const removed = beforeVisible.filter((n) => !afterVisible.includes(n));
       console.log('visibility added (now visible)', added);
       console.log('visibility removed (now hidden)', removed);
       console.groupEnd();
     }
-
   }
 
   private normalizeStyleCategory(styleCategory?: string): string {
@@ -1510,10 +1485,13 @@ ngOnInit(): void {
       }
 
       const meshName = child.name.toLowerCase().replace(/_/g, '-');
-      
+
       if (isShort) {
         // Hide long/full sleeve variants
-        if (meshName.includes('sleeve') && (meshName.includes('long') || meshName.includes('full'))) {
+        if (
+          meshName.includes('sleeve') &&
+          (meshName.includes('long') || meshName.includes('full'))
+        ) {
           child.visible = false;
         }
         // Hide ALL cuff-related meshes for short/half sleeves
@@ -1521,10 +1499,13 @@ ngOnInit(): void {
           child.visible = false;
         }
       }
-      
+
       if (isLong) {
         // Hide short/half sleeve variants
-        if (meshName.includes('sleeve') && (meshName.includes('short') || meshName.includes('half'))) {
+        if (
+          meshName.includes('sleeve') &&
+          (meshName.includes('short') || meshName.includes('half'))
+        ) {
           child.visible = false;
         }
       }
@@ -1535,10 +1516,10 @@ ngOnInit(): void {
       Object.keys(this.styleMeshes)
         .filter((slotKey) => this.normalizeStyleCategory(slotKey).includes('cuff'))
         .forEach((slotKey) => this.removeStyleMeshBySlot(slotKey));
-      
+
       this.cuffVisible.set(false);
     }
-    
+
     if (isLong) {
       this.cuffVisible.set(true);
     }
@@ -1551,7 +1532,7 @@ ngOnInit(): void {
 
     const normalizedCategory = this.normalizeStyleCategory(styleKey);
     const currentStyleId = style?.id;
-    
+
     // Get all collar-related meshes from the model
     const allCollarMeshes: string[] = [];
     this.model.traverse((child: any) => {
@@ -1572,18 +1553,22 @@ ngOnInit(): void {
 
     // Then show only COLLAR meshes that match the current style's flags
     if (style.style_flags) {
-      const trueFlagKeys = Object.keys(style.style_flags).filter(key => style.style_flags![key] === true);
-      
-      trueFlagKeys.forEach(flagKey => {
+      const trueFlagKeys = Object.keys(style.style_flags).filter(
+        (key) => style.style_flags![key] === true,
+      );
+
+      trueFlagKeys.forEach((flagKey) => {
         const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
-        
+
         this.model.traverse((child: any) => {
           if (child.isMesh && child.name) {
             const meshName = child.name.toLowerCase().replace(/_/g, '-');
-            
+
             // Show meshes that match this flag AND are collar meshes only
-            if (allCollarMeshes.includes(child.name) && 
-                (meshName.includes(normalizedFlag) || normalizedFlag.includes(meshName))) {
+            if (
+              allCollarMeshes.includes(child.name) &&
+              (meshName.includes(normalizedFlag) || normalizedFlag.includes(meshName))
+            ) {
               child.visible = true;
             }
           }
@@ -1644,7 +1629,7 @@ ngOnInit(): void {
       const style = selected[styleKey];
       if (style?.style_flags) {
         const styleFlags = style.style_flags;
-        Object.keys(styleFlags).forEach(flagKey => {
+        Object.keys(styleFlags).forEach((flagKey) => {
           if (styleFlags[flagKey] === true) {
             mergedTrueFlags[flagKey] = true;
           }
@@ -1655,7 +1640,10 @@ ngOnInit(): void {
     if (Object.keys(mergedTrueFlags).length === 0) return;
 
     if (this.isDev) {
-      console.log('applyAccumulatedStyleFlags: merged TRUE flags from all selected styles', mergedTrueFlags);
+      console.log(
+        'applyAccumulatedStyleFlags: merged TRUE flags from all selected styles',
+        mergedTrueFlags,
+      );
     }
 
     // Collect all mesh names from the model
@@ -1668,13 +1656,15 @@ ngOnInit(): void {
 
     // Match merged TRUE flags with mesh names
     const meshesToShow: string[] = [];
-    Object.keys(mergedTrueFlags).forEach(flagKey => {
+    Object.keys(mergedTrueFlags).forEach((flagKey) => {
       const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
-      allModelMeshes.forEach(meshName => {
+      allModelMeshes.forEach((meshName) => {
         const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
-        if (normalizedMeshName === normalizedFlag ||
+        if (
+          normalizedMeshName === normalizedFlag ||
           normalizedMeshName.includes(normalizedFlag) ||
-          normalizedFlag.includes(normalizedMeshName)) {
+          normalizedFlag.includes(normalizedMeshName)
+        ) {
           if (!meshesToShow.includes(meshName)) {
             meshesToShow.push(meshName);
           }
@@ -1728,7 +1718,7 @@ ngOnInit(): void {
 
             // Update blend shapes array for UI
             const blendShape = this.blendShapes.find(
-              b => b.meshName === child.name && b.shapeName === flagKey
+              (b) => b.meshName === child.name && b.shapeName === flagKey,
             );
             if (blendShape) {
               blendShape.value = targetValue;
@@ -1801,9 +1791,15 @@ ngOnInit(): void {
             if (loadedCount === loadingCount) {
               this.isFabricLoading.set(false);
             }
-          }
+          },
         );
       }
     });
   }
+
+openedOption: string | null = null;
+
+toggleOption(option: string | null) {
+  this.openedOption = option;
+}
 }
