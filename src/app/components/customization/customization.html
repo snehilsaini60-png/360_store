@@ -263,7 +263,11 @@
                 <div class="option-wrapper">
                   <div class="option-row">
                     <label class="left">
-                      <input type="checkbox" />
+                      <input
+                        type="checkbox"
+                        [checked]="openedOption === 'collarOutside'"
+                        (change)="onContrastToggle($event, 'collarOutside')"
+                      />
                       <span class="custom-check"></span>
                       <span class="label">COLLAR OUTSIDE</span>
                       <div class="option-image">

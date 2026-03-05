@@ -1802,4 +1802,12 @@ openedOption: string | null = null;
 toggleOption(option: string | null) {
   this.openedOption = option;
 }
+
+onContrastToggle(event: any, option: string) {
+  if (event.target.checked) {
+    this.openedOption = option;   // open panel
+  } else {
+    this.openedOption = null;     // close panel
+  }
+}
 }
