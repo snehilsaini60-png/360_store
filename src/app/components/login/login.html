@@ -45,6 +45,12 @@
       <div class="alert alert-danger">{{ error() }}</div>
       <button type="button" class="btn btn-primary" (click)="onRetry()">Try Again</button>
     </div>
+  } @else if (showLoader()) {
+    <div class="splash-logo">
+      <div class="spinner-border text-light" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
   } @else {
     <div class="splash-logo">
       <img src="images/Logo.png" alt="Logo" />
