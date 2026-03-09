@@ -81,13 +81,13 @@ export class Customization implements AfterViewInit, OnDestroy {
     back: 'back',
     vent: 'back',
   };
-  
+
   /** Maps style category to custom angle in degrees. Takes priority over STYLE_TO_VIEW_POSITION. */
   private static readonly STYLE_TO_CUSTOM_ANGLE: Record<string, number> = {
     pocket: 65, // Only rotates for pants, not shirts
     sleeve: 145, // Only rotates for jackets
   };
-  
+
   private cameraTransition?: {
     startAngle: number;
     deltaAngle: number;
@@ -148,7 +148,7 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.activeTab.set('style');
       this.styleMenuOpen.set(true);
       this.fabricMenuOpen.set(false);
-      
+
       // Check if this category has a custom angle
       const customAngle = this.getCustomAngleForStyle(category);
       if (customAngle !== null) {
@@ -249,7 +249,7 @@ export class Customization implements AfterViewInit, OnDestroy {
           this.patternFabrics.set(data.fabrics.patterns || []);
           this.styles.set(data.styles || {});
           this.initializeDefaultStyles(data.styles || {});
-          
+
           // Initialize contrast data
           if (data.color_contrast) {
             this.contrastOptions.set(data.color_contrast.contrast || []);
@@ -488,7 +488,7 @@ export class Customization implements AfterViewInit, OnDestroy {
           }
         });
 
-        meshNames.forEach((name, index) => {});
+        meshNames.forEach((name, index) => { });
 
         // Show cuff mesh visibility status
 
@@ -1285,7 +1285,7 @@ export class Customization implements AfterViewInit, OnDestroy {
   private getCustomAngleForStyle(category: string): number | null {
     if (!category) return null;
     const normalized = category.toLowerCase();
-    
+
     // Special case: pocket should only rotate for pants
     const isPocketCategory = normalized.includes('pocket');
     const isPant = this.customizationType().toLowerCase().includes('pant');
@@ -1299,7 +1299,7 @@ export class Customization implements AfterViewInit, OnDestroy {
     if (isSleeveCategory && !isJacket) {
       return null;
     }
-    
+
     // Direct match
     if (Customization.STYLE_TO_CUSTOM_ANGLE[normalized] !== undefined) {
       return Customization.STYLE_TO_CUSTOM_ANGLE[normalized];
@@ -1321,15 +1321,15 @@ export class Customization implements AfterViewInit, OnDestroy {
   private getViewPositionForStyle(category: string): 'front' | 'back' {
     if (!category) return 'front';
     const normalized = category.toLowerCase();
-    
+
     // Special case: cuffs should not rotate to back for pants
     const isCuffCategory = normalized.includes('cuff');
     const isPant = this.customizationType().toLowerCase().includes('pant');
-    
+
     if (isCuffCategory && isPant) {
       return 'front';
     }
-    
+
     // Direct match
     if (Customization.STYLE_TO_VIEW_POSITION[normalized]) {
       return Customization.STYLE_TO_VIEW_POSITION[normalized];
@@ -1957,188 +1957,83 @@ export class Customization implements AfterViewInit, OnDestroy {
     });
   }
 
-// Toggle contrast panel
-protected toggleOption(option: string | null): void {
-  this.openedOption.set(this.openedOption() === option ? null : option);
-}
-
-// Initialize contrast state
-private initializeContrastState(): void {
-  const contrasts = this.contrastOptions();
-  const state: { [key: string]: { fabric: Fabric | null; checked: boolean } } = {};
-  
-  contrasts.forEach(contrast => {
-    state[contrast.key] = { fabric: null, checked: false };
-  });
-  
-  this.selectedContrasts.set(state);
-}
-
-// Toggle contrast checkbox
-protected toggleContrastCheckbox(contrastKey: string): void {
-  const current = this.selectedContrasts();
-  const updated = {
-    ...current,
-    [contrastKey]: {
-      ...current[contrastKey],
-      checked: !current[contrastKey]?.checked
-    }
-  };
-  this.selectedContrasts.set(updated);
-  
-  // Apply or remove contrast based on checkbox state
-  if (!updated[contrastKey].checked) {
-    // If unchecked, remove contrast by applying main fabric to that mesh
-    this.removeContrastFromMesh(contrastKey);
-  } else if (updated[contrastKey].fabric) {
-    // If checked and has fabric, apply it
-    this.applyContrastToMesh(contrastKey, updated[contrastKey].fabric!);
+  // Toggle contrast panel
+  protected toggleOption(option: string | null): void {
+    this.openedOption.set(option);   // open panel
   }
-}
 
-// Select contrast fabric
-protected selectContrastFabric(contrastKey: string, fabric: Fabric): void {
-  const current = this.selectedContrasts();
-  const updated = {
-    ...current,
-    [contrastKey]: {
-      fabric: fabric,
-      checked: current[contrastKey]?.checked ?? false
-    }
-  };
-  this.selectedContrasts.set(updated);
-  
-  // Apply contrast if checkbox is checked
-  if (updated[contrastKey].checked) {
-    this.applyContrastToMesh(contrastKey, fabric);
+  // Initialize contrast state
+  private initializeContrastState(): void {
+    const contrasts = this.contrastOptions();
+    const state: { [key: string]: { fabric: Fabric | null; checked: boolean } } = {};
+
+    contrasts.forEach(contrast => {
+      state[contrast.key] = { fabric: null, checked: false };
+    });
+
+    this.selectedContrasts.set(state);
   }
-}
 
-// Apply contrast to specific mesh
-private applyContrastToMesh(contrastKey: string, fabric: Fabric): void {
-  if (!this.model) return;
-  
-  const textureLoader = new THREE.TextureLoader();
-  const meshKey = contrastKey;
-  
-  this.model.traverse((child: any) => {
-    if (child.isMesh && child.material) {
-      const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
-      const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
-      
-      // Check if this mesh matches the contrast key
-      if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
-        if (fabric.pattern_image) {
-          textureLoader.load(fabric.pattern_image, (texture) => {
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(this.uvTilingX(), this.uvTilingY());
-            (texture as any).encoding = THREE.sRGBEncoding;
-            
-            if (child.material.map) {
-              child.material.map.dispose();
-            }
-            child.material.map = texture;
-            child.material.color = new THREE.Color(0xffffff);
-            child.material.transparent = true;
-            child.material.opacity = 1.0;
-            child.material.needsUpdate = true;
-          });
-        } else if (fabric.color_code) {
-          const materials: THREE.Material[] = (
-            Array.isArray(child.material) ? child.material : [child.material]
-          ) as THREE.Material[];
-          
-          materials.forEach((material: THREE.Material) => {
-            if (!material) return;
-            const materialAny = material as any;
-            if (materialAny.map) {
-              materialAny.map.dispose();
-              materialAny.map = null;
-            }
-            this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'contrast');
-          });
-        }
+  // Toggle contrast checkbox
+  protected toggleContrastCheckbox(contrastKey: string): void {
+    const current = this.selectedContrasts();
+    const updated = {
+      ...current,
+      [contrastKey]: {
+        ...current[contrastKey],
+        checked: !current[contrastKey]?.checked
       }
-    }
-  });
-  
-  // Also apply to style meshes
-  Object.values(this.styleMeshes).forEach((styleMesh) => {
-    this.applyContrastToStyleMesh(styleMesh, contrastKey, fabric);
-  });
-}
+    };
+    this.selectedContrasts.set(updated);
 
-// Apply contrast to style mesh
-private applyContrastToStyleMesh(mesh: THREE.Group, contrastKey: string, fabric: Fabric): void {
-  const textureLoader = new THREE.TextureLoader();
-  const meshKey = contrastKey;
-  
-  mesh.traverse((child: any) => {
-    if (child.isMesh && child.material) {
-      const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
-      const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
-      
-      if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
-        if (fabric.pattern_image) {
-          textureLoader.load(fabric.pattern_image, (texture) => {
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(this.uvTilingX(), this.uvTilingY());
-            (texture as any).encoding = THREE.sRGBEncoding;
-            
-            if (child.material.map) {
-              child.material.map.dispose();
-            }
-            child.material.map = texture;
-            child.material.color = new THREE.Color(0xffffff);
-            child.material.transparent = true;
-            child.material.opacity = 1.0;
-            child.material.needsUpdate = true;
-          });
-        } else if (fabric.color_code) {
-          const materials: THREE.Material[] = (
-            Array.isArray(child.material) ? child.material : [child.material]
-          ) as THREE.Material[];
-          
-          materials.forEach((material: THREE.Material) => {
-            if (!material) return;
-            const materialAny = material as any;
-            if (materialAny.map) {
-              materialAny.map.dispose();
-              materialAny.map = null;
-            }
-            this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'contrast');
-          });
-        }
+    // Apply or remove contrast based on checkbox state
+    if (!updated[contrastKey].checked) {
+      // If unchecked, remove contrast by applying main fabric to that mesh
+      this.removeContrastFromMesh(contrastKey);
+    } else if (updated[contrastKey].fabric) {
+      // If checked and has fabric, apply it
+      this.applyContrastToMesh(contrastKey, updated[contrastKey].fabric!);
+    }
+  }
+
+  // Select contrast fabric
+  protected selectContrastFabric(contrastKey: string, fabric: Fabric): void {
+    const current = this.selectedContrasts();
+    const updated = {
+      ...current,
+      [contrastKey]: {
+        fabric: fabric,
+        checked: current[contrastKey]?.checked ?? false
       }
-    }
-  });
-}
+    };
+    this.selectedContrasts.set(updated);
 
-// Remove contrast from mesh (reapply main fabric)
-private removeContrastFromMesh(contrastKey: string): void {
-  const mainFabric = this.selectedFabric();
-  if (!mainFabric) return;
-  
-  const meshKey = contrastKey;
-  
-  if (this.model) {
+    // Apply contrast if checkbox is checked
+    if (updated[contrastKey].checked) {
+      this.applyContrastToMesh(contrastKey, fabric);
+    }
+  }
+
+  // Apply contrast to specific mesh
+  private applyContrastToMesh(contrastKey: string, fabric: Fabric): void {
+    if (!this.model) return;
+
+    const textureLoader = new THREE.TextureLoader();
+    const meshKey = contrastKey;
+
     this.model.traverse((child: any) => {
       if (child.isMesh && child.material) {
         const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
         const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
-        
+
         if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
-          // Reapply main fabric
-          if (mainFabric.pattern_image) {
-            const textureLoader = new THREE.TextureLoader();
-            textureLoader.load(mainFabric.pattern_image, (texture) => {
+          if (fabric.pattern_image) {
+            textureLoader.load(fabric.pattern_image, (texture) => {
               texture.wrapS = THREE.RepeatWrapping;
               texture.wrapT = THREE.RepeatWrapping;
               texture.repeat.set(this.uvTilingX(), this.uvTilingY());
               (texture as any).encoding = THREE.sRGBEncoding;
-              
+
               if (child.material.map) {
                 child.material.map.dispose();
               }
@@ -2148,11 +2043,11 @@ private removeContrastFromMesh(contrastKey: string): void {
               child.material.opacity = 1.0;
               child.material.needsUpdate = true;
             });
-          } else if (mainFabric.color_code) {
+          } else if (fabric.color_code) {
             const materials: THREE.Material[] = (
               Array.isArray(child.material) ? child.material : [child.material]
             ) as THREE.Material[];
-            
+
             materials.forEach((material: THREE.Material) => {
               if (!material) return;
               const materialAny = material as any;
@@ -2160,114 +2055,226 @@ private removeContrastFromMesh(contrastKey: string): void {
                 materialAny.map.dispose();
                 materialAny.map = null;
               }
-              this.applySolidFabricColor(materialAny, mainFabric.color_code as string, child.name || 'main');
+              this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'contrast');
+            });
+          }
+        }
+      }
+    });
+
+    // Also apply to style meshes
+    Object.values(this.styleMeshes).forEach((styleMesh) => {
+      this.applyContrastToStyleMesh(styleMesh, contrastKey, fabric);
+    });
+  }
+
+  // Apply contrast to style mesh
+  private applyContrastToStyleMesh(mesh: THREE.Group, contrastKey: string, fabric: Fabric): void {
+    const textureLoader = new THREE.TextureLoader();
+    const meshKey = contrastKey;
+
+    mesh.traverse((child: any) => {
+      if (child.isMesh && child.material) {
+        const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
+        const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
+
+        if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
+          if (fabric.pattern_image) {
+            textureLoader.load(fabric.pattern_image, (texture) => {
+              texture.wrapS = THREE.RepeatWrapping;
+              texture.wrapT = THREE.RepeatWrapping;
+              texture.repeat.set(this.uvTilingX(), this.uvTilingY());
+              (texture as any).encoding = THREE.sRGBEncoding;
+
+              if (child.material.map) {
+                child.material.map.dispose();
+              }
+              child.material.map = texture;
+              child.material.color = new THREE.Color(0xffffff);
+              child.material.transparent = true;
+              child.material.opacity = 1.0;
+              child.material.needsUpdate = true;
+            });
+          } else if (fabric.color_code) {
+            const materials: THREE.Material[] = (
+              Array.isArray(child.material) ? child.material : [child.material]
+            ) as THREE.Material[];
+
+            materials.forEach((material: THREE.Material) => {
+              if (!material) return;
+              const materialAny = material as any;
+              if (materialAny.map) {
+                materialAny.map.dispose();
+                materialAny.map = null;
+              }
+              this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'contrast');
             });
           }
         }
       }
     });
   }
-  
-  // Also reapply to style meshes
-  Object.values(this.styleMeshes).forEach((styleMesh) => {
-    if (mainFabric) {
-      this.reapplyMainFabricToStyleMesh(styleMesh, contrastKey, mainFabric);
-    }
-  });
-}
 
-// Reapply main fabric to style mesh
-private reapplyMainFabricToStyleMesh(mesh: THREE.Group, contrastKey: string, fabric: Fabric): void {
-  const textureLoader = new THREE.TextureLoader();
-  const meshKey = contrastKey;
-  
-  mesh.traverse((child: any) => {
-    if (child.isMesh && child.material) {
-      const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
-      const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
-      
-      if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
-        if (fabric.pattern_image) {
-          textureLoader.load(fabric.pattern_image, (texture) => {
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(this.uvTilingX(), this.uvTilingY());
-            (texture as any).encoding = THREE.sRGBEncoding;
-            
-            if (child.material.map) {
-              child.material.map.dispose();
+  // Remove contrast from mesh (reapply main fabric)
+  private removeContrastFromMesh(contrastKey: string): void {
+    const mainFabric = this.selectedFabric();
+    if (!mainFabric) return;
+
+    const meshKey = contrastKey;
+
+    if (this.model) {
+      this.model.traverse((child: any) => {
+        if (child.isMesh && child.material) {
+          const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
+          const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
+
+          if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
+            // Reapply main fabric
+            if (mainFabric.pattern_image) {
+              const textureLoader = new THREE.TextureLoader();
+              textureLoader.load(mainFabric.pattern_image, (texture) => {
+                texture.wrapS = THREE.RepeatWrapping;
+                texture.wrapT = THREE.RepeatWrapping;
+                texture.repeat.set(this.uvTilingX(), this.uvTilingY());
+                (texture as any).encoding = THREE.sRGBEncoding;
+
+                if (child.material.map) {
+                  child.material.map.dispose();
+                }
+                child.material.map = texture;
+                child.material.color = new THREE.Color(0xffffff);
+                child.material.transparent = true;
+                child.material.opacity = 1.0;
+                child.material.needsUpdate = true;
+              });
+            } else if (mainFabric.color_code) {
+              const materials: THREE.Material[] = (
+                Array.isArray(child.material) ? child.material : [child.material]
+              ) as THREE.Material[];
+
+              materials.forEach((material: THREE.Material) => {
+                if (!material) return;
+                const materialAny = material as any;
+                if (materialAny.map) {
+                  materialAny.map.dispose();
+                  materialAny.map = null;
+                }
+                this.applySolidFabricColor(materialAny, mainFabric.color_code as string, child.name || 'main');
+              });
             }
-            child.material.map = texture;
-            child.material.color = new THREE.Color(0xffffff);
-            child.material.transparent = true;
-            child.material.opacity = 1.0;
-            child.material.needsUpdate = true;
-          });
-        } else if (fabric.color_code) {
-          const materials: THREE.Material[] = (
-            Array.isArray(child.material) ? child.material : [child.material]
-          ) as THREE.Material[];
-          
-          materials.forEach((material: THREE.Material) => {
-            if (!material) return;
-            const materialAny = material as any;
-            if (materialAny.map) {
-              materialAny.map.dispose();
-              materialAny.map = null;
-            }
-            this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'main');
-          });
+          }
         }
-      }
+      });
     }
-  });
-}
 
-// Select button
-protected selectButton(button: any): void {
-  this.selectedButton.set(button);
-  // Apply button to model if button_flags exist
-  if (button.button_flags) {
-    this.applyButtonOrThread(button.button_flags, button.image);
+    // Also reapply to style meshes
+    Object.values(this.styleMeshes).forEach((styleMesh) => {
+      if (mainFabric) {
+        this.reapplyMainFabricToStyleMesh(styleMesh, contrastKey, mainFabric);
+      }
+    });
   }
-}
 
-// Select thread
-protected selectThread(thread: any): void {
-  this.selectedThread.set(thread);
-  // Apply thread to model if thread_flags exist
-  if (thread.thread_flags) {
-    this.applyButtonOrThread(thread.thread_flags, thread.image);
-  }
-}
+  // Reapply main fabric to style mesh
+  private reapplyMainFabricToStyleMesh(mesh: THREE.Group, contrastKey: string, fabric: Fabric): void {
+    const textureLoader = new THREE.TextureLoader();
+    const meshKey = contrastKey;
 
-// Apply button or thread using flags
-private applyButtonOrThread(flags: { [key: string]: boolean }, imageUrl: string): void {
-  if (!this.model) return;
-  
-  const textureLoader = new THREE.TextureLoader();
-  const flagKeys = Object.keys(flags).filter(key => flags[key] === true);
-  
-  flagKeys.forEach(flagKey => {
-    this.model.traverse((child: any) => {
+    mesh.traverse((child: any) => {
       if (child.isMesh && child.material) {
         const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
-        const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
-        
-        if (meshName.includes(normalizedFlag) || normalizedFlag.includes(meshName)) {
-          // Apply image texture
-          textureLoader.load(imageUrl, (texture) => {
-            (texture as any).encoding = THREE.sRGBEncoding;
-            
-            if (child.material.map) {
-              child.material.map.dispose();
-            }
-            child.material.map = texture;
-            child.material.needsUpdate = true;
-          });
+        const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
+
+        if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
+          if (fabric.pattern_image) {
+            textureLoader.load(fabric.pattern_image, (texture) => {
+              texture.wrapS = THREE.RepeatWrapping;
+              texture.wrapT = THREE.RepeatWrapping;
+              texture.repeat.set(this.uvTilingX(), this.uvTilingY());
+              (texture as any).encoding = THREE.sRGBEncoding;
+
+              if (child.material.map) {
+                child.material.map.dispose();
+              }
+              child.material.map = texture;
+              child.material.color = new THREE.Color(0xffffff);
+              child.material.transparent = true;
+              child.material.opacity = 1.0;
+              child.material.needsUpdate = true;
+            });
+          } else if (fabric.color_code) {
+            const materials: THREE.Material[] = (
+              Array.isArray(child.material) ? child.material : [child.material]
+            ) as THREE.Material[];
+
+            materials.forEach((material: THREE.Material) => {
+              if (!material) return;
+              const materialAny = material as any;
+              if (materialAny.map) {
+                materialAny.map.dispose();
+                materialAny.map = null;
+              }
+              this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'main');
+            });
+          }
         }
       }
     });
-  });
-}
+  }
+
+  // Select button
+  protected selectButton(button: any): void {
+    this.selectedButton.set(button);
+    // Apply button to model if button_flags exist
+    if (button.button_flags) {
+      this.applyButtonOrThread(button.button_flags, button.image);
+    }
+  }
+
+  // Select thread
+  protected selectThread(thread: any): void {
+    this.selectedThread.set(thread);
+    // Apply thread to model if thread_flags exist
+    if (thread.thread_flags) {
+      this.applyButtonOrThread(thread.thread_flags, thread.image);
+    }
+  }
+
+  // Apply button or thread using flags
+  private applyButtonOrThread(flags: { [key: string]: boolean }, imageUrl: string): void {
+    if (!this.model) return;
+
+    const textureLoader = new THREE.TextureLoader();
+    const flagKeys = Object.keys(flags).filter(key => flags[key] === true);
+
+    flagKeys.forEach(flagKey => {
+      this.model.traverse((child: any) => {
+        if (child.isMesh && child.material) {
+          const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
+          const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
+
+          if (meshName.includes(normalizedFlag) || normalizedFlag.includes(meshName)) {
+            // Apply image texture
+            textureLoader.load(imageUrl, (texture) => {
+              (texture as any).encoding = THREE.sRGBEncoding;
+
+              if (child.material.map) {
+                child.material.map.dispose();
+              }
+              child.material.map = texture;
+              child.material.needsUpdate = true;
+            });
+          }
+        }
+      });
+    });
+  }
+
+  onContrastToggle(event: any, option: string) {
+    if (event.target.checked) {
+      this.openedOption.set(option);   // open panel
+    } else {
+      this.openedOption.set(null);     // close panel
+    }
+  }
 }
