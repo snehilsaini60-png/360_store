@@ -58,9 +58,28 @@ export interface Contrast {
   options: ContrastOption[];
 }
 
+export interface ButtonOption {
+  id: number;
+  name: string;
+  color: string | null;
+  image: string;
+  thread_options: any;
+  button_flags: { [key: string]: boolean };
+}
+
+export interface ThreadOption {
+  id: number;
+  name: string;
+  color: string | null;
+  image: string;
+  thread_options: any;
+  thread_flags: { [key: string]: boolean };
+}
+
 export interface ColorContrast {
   contrast: Contrast[];
-  buttons: any[];
+  buttons: ButtonOption[];
+  thread: ThreadOption[];
   monogram: any[];
 }
 
