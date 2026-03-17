@@ -102,7 +102,11 @@ Below is the API response for the shirt garment, which includes available styles
                 "id": 1,
                 "name": "Shirt",
                 "key": "shirt",
+<<<<<<< HEAD
                 "mesh_path": "https:\/\/store360.24livehost.com\/storage\/meshes\/mesh_69ac1a84551e4.glb"
+=======
+                "mesh_path": "https:\/\/store360.24livehost.com\/storage\/meshes\/mesh_6995a1e2327fd.glb"
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
             },
             "preview": {
                 "mesh_index": 2,
@@ -112,6 +116,18 @@ Below is the API response for the shirt garment, which includes available styles
             "fabrics": {
                 "solids": [
                     {
+<<<<<<< HEAD
+=======
+                        "id": 1,
+                        "name": "Red",
+                        "color_code": "#EA1A1A",
+                        "pattern_image": "https:\/\/store360.24livehost.com\/storage\/fabrics\/pattern_images\/fadb16bf-02f6-45e0-a861-04b088e32b6b.jpg",
+                        "thumbnail": "https:\/\/store360.24livehost.com\/storage\/fabrics\/thumbnails\/7de15353-ec72-44d6-92e5-464f6a396703.jpg",
+                        "tiling": 1,
+                        "allowed_flags": []
+                    },
+                    {
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                         "id": 2,
                         "name": "Pink Shirt",
                         "color_code": "#9D5864",
@@ -120,7 +136,11 @@ Below is the API response for the shirt garment, which includes available styles
                         "tiling": 1,
                         "allowed_flags": {
                             "button_mt": false,
+<<<<<<< HEAD
                             "thread_mt": false,
+=======
+                            "thread_mt": true,
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                             "wristband_mt": true,
                             "collar_band_mt": true,
                             "cuff_inside_mt": true,
@@ -129,9 +149,14 @@ Below is the API response for the shirt garment, which includes available styles
                             "outside_placket": true,
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
+<<<<<<< HEAD
                             "french_button_mt": false
                         },
                         "is_customization_allowed": 0
+=======
+                            "french_button_mt": true
+                        }
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     },
                     {
                         "id": 6,
@@ -152,8 +177,12 @@ Below is the API response for the shirt garment, which includes available styles
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
                             "french_button_mt": true
+<<<<<<< HEAD
                         },
                         "is_customization_allowed": 0
+=======
+                        }
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     },
                     {
                         "id": 26,
@@ -174,8 +203,12 @@ Below is the API response for the shirt garment, which includes available styles
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
                             "french_button_mt": true
+<<<<<<< HEAD
                         },
                         "is_customization_allowed": 1
+=======
+                        }
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     }
                 ],
                 "patterns": [
@@ -198,8 +231,12 @@ Below is the API response for the shirt garment, which includes available styles
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
                             "french_button_mt": false
+<<<<<<< HEAD
                         },
                         "is_customization_allowed": 0
+=======
+                        }
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     },
                     {
                         "id": 5,
@@ -220,8 +257,12 @@ Below is the API response for the shirt garment, which includes available styles
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
                             "french_button_mt": false
+<<<<<<< HEAD
                         },
                         "is_customization_allowed": 1
+=======
+                        }
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     },
                     {
                         "id": 17,
@@ -242,8 +283,12 @@ Below is the API response for the shirt garment, which includes available styles
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
                             "french_button_mt": false
+<<<<<<< HEAD
                         },
                         "is_customization_allowed": 1
+=======
+                        }
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     },
                     {
                         "id": 18,
@@ -264,6 +309,7 @@ Below is the API response for the shirt garment, which includes available styles
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
                             "french_button_mt": false
+<<<<<<< HEAD
                         },
                         "is_customization_allowed": 1
                     },
@@ -273,6 +319,16 @@ Below is the API response for the shirt garment, which includes available styles
                         "color_code": null,
                         "pattern_image": "https:\/\/store360.24livehost.com\/storage\/fabrics\/pattern_images\/63b610a3-c716-442b-b4bb-ae9aa9374b2a.jpg",
                         "thumbnail": "https:\/\/store360.24livehost.com\/storage\/fabrics\/thumbnails\/1256ad68-d62f-43ea-b3d0-8b7890952856.jpg",
+=======
+                        }
+                    },
+                    {
+                        "id": 23,
+                        "name": "140123",
+                        "color_code": null,
+                        "pattern_image": "https:\/\/store360.24livehost.com\/storage\/fabrics\/pattern_images\/d970ca3b-b1c4-41e4-9e57-2b92438ea187.jpg",
+                        "thumbnail": "https:\/\/store360.24livehost.com\/storage\/fabrics\/thumbnails\/cc98061b-c2a9-40f3-a4e2-a420c581d238.jpg",
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                         "tiling": 1,
                         "allowed_flags": {
                             "button_mt": false,
@@ -286,8 +342,33 @@ Below is the API response for the shirt garment, which includes available styles
                             "shirt_fabric_mt": true,
                             "collar_inside_mt": true,
                             "french_button_mt": false
+<<<<<<< HEAD
                         },
                         "is_customization_allowed": 0
+=======
+                        }
+                    },
+                    {
+                        "id": 29,
+                        "name": "Red Flannel",
+                        "color_code": null,
+                        "pattern_image": "https:\/\/store360.24livehost.com\/storage\/fabrics\/pattern_images\/86fbe791-287d-4292-8ab6-c1db1f56b9b8.jpg",
+                        "thumbnail": "https:\/\/store360.24livehost.com\/storage\/fabrics\/thumbnails\/722e6106-8ac0-4d0c-b080-923b1ed1f343.jpg",
+                        "tiling": 1,
+                        "allowed_flags": {
+                            "button_mt": false,
+                            "thread_mt": false,
+                            "wristband_mt": true,
+                            "collar_band_mt": false,
+                            "cuff_inside_mt": false,
+                            "elbow_patch_mt": false,
+                            "inside_placket": false,
+                            "outside_placket": false,
+                            "shirt_fabric_mt": false,
+                            "collar_inside_mt": false,
+                            "french_button_mt": false
+                        }
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     }
                 ]
             },
@@ -2118,6 +2199,7 @@ Below is the API response for the shirt garment, which includes available styles
                         "name": "Elbow Patch",
                         "key": "Elbow_Patch_mt",
                         "options": []
+<<<<<<< HEAD
                     },
                     {
                         "id": 6,
@@ -2130,16 +2212,25 @@ Below is the API response for the shirt garment, which includes available styles
                         "name": "Inside Placket",
                         "key": "Inside_Placket",
                         "options": []
+=======
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     }
                 ],
                 "buttons": [
                     {
                         "id": 1,
                         "name": "Black",
+<<<<<<< HEAD
                         "color_code": "#000000",
                         "image": "https:\/\/store360.24livehost.com\/storage\/button_options\/thumbnails\/d37e0a03-8cd4-4177-864e-8339c841e45e.webp",
                         "thread_options": null,
                         "allowed_flags": {
+=======
+                        "color": null,
+                        "image": "https:\/\/store360.24livehost.com\/storage\/button_options\/thumbnails\/d37e0a03-8cd4-4177-864e-8339c841e45e.webp",
+                        "thread_options": null,
+                        "button_flags": {
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                             "Button_mt": true
                         }
                     }
@@ -2148,10 +2239,17 @@ Below is the API response for the shirt garment, which includes available styles
                     {
                         "id": 1,
                         "name": "Blue",
+<<<<<<< HEAD
                         "color_code": "#001EFF",
                         "image": "https:\/\/store360.24livehost.com\/storage\/thread_options\/thumbnails\/8c0a3073-0f53-406c-a863-a25b2a560725.png",
                         "thread_options": null,
                         "allowed_flags": {
+=======
+                        "color": null,
+                        "image": "https:\/\/store360.24livehost.com\/storage\/thread_options\/thumbnails\/8c0a3073-0f53-406c-a863-a25b2a560725.png",
+                        "thread_options": null,
+                        "thread_flags": {
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                             "Thread_mt": true
                         }
                     }
@@ -2165,6 +2263,7 @@ Below is the API response for the shirt garment, which includes available styles
             }
         }
     ]
+<<<<<<< HEAD
 }
 
 
@@ -2234,4 +2333,6 @@ else if (style === "double_breasted") {
     mesh["Double_Breasted_Side_Vent"] = false;
   }
 
+=======
+>>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
 }
