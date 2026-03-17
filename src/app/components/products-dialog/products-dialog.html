@@ -2,86 +2,91 @@
 <div id="popup">
   <div class="popup-backdrop"></div>
   <div class="popup-modal modal-01" role="dialog" aria-modal="true">
-  <button class="close close-btn-part" aria-label="Close popup" (click)="onClose()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
-          class="bi bi-x-lg" viewBox="0 0 16 16">
-          <path
-            d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
-        </svg>
-      </button>
- 
+    <button class="close close-btn-part" aria-label="Close popup" (click)="onClose()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-lg close-part2"
+        viewBox="0 0 16 16">
+        <path
+          d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+      </svg>
+    </button>
+
     <div class="popup-body">
       <div class="main-part main-part2">
         <div class="container-fluid">
-         
+
           <div class="row collecton-part">
             <div class="col-xxl-2 col-xl-2 col-lg-2 hide-sidebar">
-                 <div class="content-menu-sidebar">
+              <div class="content-menu-sidebar">
                 <h2 class="d-inline-block me-3 align-middle">Categories</h2>
-             
+
               </div>
- 
- 
+
+
               <ul class="all-menu-itme d-none d-lg-block">
                 @for (category of categoriesWithProducts(); track category.id) {
-                  <li (click)="selectCategory(category.id)"
-                      [class.active]="currentCategoryId() === category.id"
-                      style="cursor: pointer;">
-                    {{ category.name }}
-                  </li>
+                <li (click)="selectCategory(category.id)" [class.active]="currentCategoryId() === category.id"
+                  style="cursor: pointer;">
+                  {{ category.name }}
+                </li>
                 }
               </ul>
               <!-- Dropdown visible only on smaller screens -->
               <select class="menu-dropdown d-lg-none" id="categorySelect" (change)="onCategorySelectChange($event)">
                 <option selected disabled>Select a category</option>
                 @for (category of categoriesWithProducts(); track category.id) {
-                  <option [value]="category.id" [selected]="currentCategoryId() === category.id">
-                    {{ category.name }}
-                  </option>
+                <option [value]="category.id" [selected]="currentCategoryId() === category.id">
+                  {{ category.name }}
+                </option>
                 }
               </select>
             </div>
             <div class="col-xxl-10 col-xl-10 col-lg-10 content-sidebar">
-               <div class="categori-part">
-            <div class="row">
-           
-              <div class="col right-close1">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" (click)="initToggleButton()"  fill="currentColor" id="toggleButton"
-                  class="bi bi-three-dots dots-part align-middle d-lg-inline-block d-none right-c" viewBox="0 0 16 16">
-                  <path
-                    d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3" />
-                </svg>
-                <!-- subcategories -->
-                <ul class="tabs mb-0">
-                  @for (subcategory of currentSubcategories(); track subcategory.id) {
-                    <li class="tab-link"
-                        [class.current]="currentSubcategoryId() === subcategory.id"
-                        (click)="selectSubcategory(subcategory.id)"
-                        style="cursor: pointer;">
-                      {{ subcategory.name }}
-                    </li>
-                  }
-                </ul>
+              <div class="categori-part">
+                <div class="row">
+
+                  <div class="col right-close1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" (click)="initToggleButton()"
+                      fill="currentColor" id="toggleButton"
+                      class="bi bi-three-dots dots-part align-middle d-lg-inline-block d-none right-c"
+                      viewBox="0 0 16 16">
+                      <path
+                        d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3" />
+                    </svg>
+                    <!-- subcategories -->
+                    <ul class="tabs mb-0">
+                      @for (subcategory of currentSubcategories(); track subcategory.id) {
+                      <li class="tab-link" [class.current]="currentSubcategoryId() === subcategory.id"
+                        (click)="selectSubcategory(subcategory.id)" style="cursor: pointer;">
+                        {{ subcategory.name }}
+                      </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
               <div class="tab-content current">
                 <div class="row g-4">
                   <!-- product listing -->
                   @for (product of currentProducts(); track product.id) {
-                    <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6"
-                         style="cursor: pointer;"
-                         (click)="onProductClick(product)">
-                      <div class="image-part">
-                        <img [src]="product.thumbnailUrl" [alt]="product.name" />
+                  <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6" style="cursor: pointer;"
+                    (click)="onProductClick(product)">
+                    <div class="image-part">
+                      @if (!isProductImageLoaded(product.id)) {
+                      <div class="loader" aria-hidden="true">
+                        <span class="loader-spinner"></span>
                       </div>
-                      <p class="title-name">{{ product.name }}</p>
+                      }
+                      <img [src]="product.thumbnailUrl" [alt]="product.name" loading="lazy"
+                        (load)="onProductImageLoad(product.id)" (error)="onImageError($event, product.id)"
+                        [class.loaded]="isProductImageLoaded(product.id)" />
                     </div>
+                    <p class="title-name">{{ product.name }}</p>
+                  </div>
                   }
                   @if (currentProducts().length === 0) {
-                    <div class="col-12 text-center">
-                      <p class="text-muted">No products available in this category</p>
-                    </div>
+                  <div class="col-12 text-center">
+                    <p class="text-muted">No products available in this category</p>
+                  </div>
                   }
                 </div>
               </div>

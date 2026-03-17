@@ -1,0 +1,8 @@
+// Jacket Customization styles
+// Shares the base styles from the customization component
+@import '../customization/customization';
+
+// Jacket-specific overrides can be added below
+.top-left-title span {
+  // Jacket branding accent — inherits base styling from customization
+}

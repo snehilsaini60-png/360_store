@@ -17,6 +17,7 @@ export interface ProductFull {
   subcategory_name: string;
   company_name: string;
   is_global: boolean;
+  is_liked: boolean;
 }
 
 export interface SubcategoryWithProducts {
@@ -36,5 +37,12 @@ export interface CategoriesWithProductsResponse {
   success: boolean;
   data: {
     categories: CategoryWithSubcategories[];
+  };
+}
+
+export interface ProductResponse {
+  success: boolean;
+  data: {
+    product: ProductFull;
   };
 }

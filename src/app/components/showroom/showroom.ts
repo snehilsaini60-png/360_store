@@ -32,10 +32,12 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
   protected showDialog = signal(false);
   protected productData = signal<ProductDetail>({
+    id: null,
     productCode: '',
     sku: '',
     description: '',
     content: '',
+    is_liked: false,
     images: []
   });
 
@@ -81,6 +83,8 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
   // Image quality based on device capability
   private imageQuality: '4K' | '8K' = '8K';
+  private navigationArrowUrl = '';
+  private navigationVideoUrl = '';
 
   constructor(private router: Router) {
     // Detect device capability and set image quality
@@ -140,10 +144,8 @@ export class Showroom implements AfterViewInit, OnDestroy {
   }
 
   private setupOfflineSupport(): void {
-    // Cache all resources for offline use
-    this.offlineService.cacheAllResources().then(() => {
-      this.offlineService.getCacheStatus();
-    });
+    // Cache showroom assets in IndexedDB for offline use
+    void this.assetService.preloadAll(this.imageQuality);
 
     // Monitor network status
     this.offlineService.onNetworkStatusChange((isOnline) => {
@@ -183,7 +185,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
             subcategory.products.forEach(product => {
               if (product.imageUrls && product.imageUrls.length > 0) {
                 product.imageUrls.forEach(imageUrl => {
-                  this.indexedDBService.cacheImage(imageUrl).catch(err => {
+                  this.indexedDBService.cacheImage(imageUrl).catch((err: Error) => {
                     // Silently fail - image will be loaded from network when needed
                   });
                 });
@@ -264,6 +266,10 @@ export class Showroom implements AfterViewInit, OnDestroy {
       try {
         if (!this.assetService.isPreloaded()) {
           await this.assetService.preloadAll(this.imageQuality);
+        } else {
+          // Assets already preloaded from login/welcome, hide splash immediately
+          this.splashFadeOut.set(true);
+          setTimeout(() => this.showSplashOverlay.set(false), 100);
         }
 
         this.initPanoramaViewer();
@@ -283,7 +289,41 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
     if (!container) return;
 
-    container.style.backgroundImage = `url(${this.imgBase}images/Hotspot-04-${this.imageQuality}.mp4)`;
+    // if we're online there's no need to look up a blob URL map – we
+    // can just pass through the original addresses.  offlineService tells
+    // us when we're offline so we can lazily build a map only when needed.
+    const assetUrlMap = this.offlineService.isOnline()
+      ? {}
+      : await this.assetService.getAssetUrlMap(this.imageQuality);
+
+    const resolveAsset = (url: string) => assetUrlMap[url] ?? url;
+
+    const hotspot01Url = resolveAsset(`${this.imgBase}images/Hotspot-01-${this.imageQuality}.mp4`);
+    const hotspot02Url = resolveAsset(`${this.imgBase}images/Hotspot-02-${this.imageQuality}.jpg`);
+    const hotspot03Url = resolveAsset(`${this.imgBase}images/Hotspot-03-${this.imageQuality}.jpg`);
+    const hotspot04Url = resolveAsset(`${this.imgBase}images/Hotspot-04-${this.imageQuality}.mp4`);
+    const customTpBgUrl = resolveAsset(`${this.imgBase}images/customtp-bg.png`);
+    const accessoriesUrl = resolveAsset(`${this.imgBase}images/Accessories-section.png`);
+    const tpUrl = resolveAsset(`${this.imgBase}images/tp.png`);
+    const blazersUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Blazers.png`);
+    const jacketsUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Jackets.png`);
+    const collarCuffsUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Collar-and-Cuffs.png`);
+    const liningUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Lining.png`);
+    const trousersUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Trousers.png`);
+    const tiesUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Ties.png`);
+    const suitsUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Suits.png`);
+    const jackets03Url = resolveAsset(`${this.imgBase}images/tpimages/Click-Jackets-03.png`);
+    const partyUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Party-Celebration.png`);
+    const styleTipsUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Style-Tips.png`);
+    const buttonsUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Buttons.png`);
+    const shirtsUrl = resolveAsset(`${this.imgBase}images/tpimages/Click-Shirts.png`);
+    const jackTpUrl = resolveAsset(`${this.imgBase}images/JackTp.png`);
+    const navigationUrl = resolveAsset(`${this.imgBase}images/navigation.png`);
+    const navigationVideoUrl = resolveAsset(`${this.imgBase}images/navigation.mov`);
+    this.navigationArrowUrl = navigationUrl;
+    this.navigationVideoUrl = navigationVideoUrl;
+
+    container.style.backgroundImage = `url(${hotspot04Url})`;
     container.style.backgroundSize = 'cover';
     container.style.backgroundPosition = 'center';
     container.style.backgroundRepeat = 'no-repeat';
@@ -302,7 +342,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     if (controls) {
       controls.enableZoom = true;
       controls.minFov = 40;  // minimum zoom-in (lower = more zoom in)
-      controls.maxFov = 70;  // maximum zoom-out (higher = further out)
+      controls.maxFov = 60;  // maximum zoom-out (higher = further out)
       controls.zoomSpeed = 0.8;
     }
 
@@ -318,10 +358,10 @@ export class Showroom implements AfterViewInit, OnDestroy {
     // Create panoramas with error handling
     try {
       this.panoramas = {
-        Hotspot01: new (PANOLENS as any).VideoPanorama(`${this.imgBase}images/Hotspot-01-${this.imageQuality}.mp4`, videoOptions),
-        Hotspot02: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-02-${this.imageQuality}.jpg`),
-        Hotspot03: new (PANOLENS as any).ImagePanorama(`${this.imgBase}images/Hotspot-03-${this.imageQuality}.jpg`),
-        Hotspot04: new (PANOLENS as any).VideoPanorama(`${this.imgBase}images/Hotspot-04-${this.imageQuality}.mp4`, videoOptions)
+        Hotspot01: new (PANOLENS as any).VideoPanorama(hotspot01Url, videoOptions),
+        Hotspot02: new (PANOLENS as any).ImagePanorama(hotspot02Url),
+        Hotspot03: new (PANOLENS as any).ImagePanorama(hotspot03Url),
+        Hotspot04: new (PANOLENS as any).VideoPanorama(hotspot04Url, videoOptions)
       };
 
       // Add error listeners to each panorama
@@ -407,7 +447,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     }
 
     // 2️⃣ Add btn6 Infospot (button) on Hotspot02 to go to Hotspot01
-    const customTp = new PANOLENS.Infospot(18, `${this.imgBase}images/customtp-bg.png`);
+    const customTp = new PANOLENS.Infospot(18, customTpBgUrl);
     // x,y,z 
 
     customTp.position.set(-3, 1, 24);
@@ -425,7 +465,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
 
     // 2️⃣ Add btn6 Infospot (button) on Hotspot02 to go to Hotspot01
-    const accessoriesBox = new PANOLENS.Infospot(16, `${this.imgBase}images/Accessories-section.png`, false);
+    const accessoriesBox = new PANOLENS.Infospot(16, accessoriesUrl, false);
     // x,y,z 
     accessoriesBox.position.set(14, -4, -22);
     accessoriesBox.addHoverText(' ', 1);
@@ -443,7 +483,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
 
     // 2️⃣ Add vestsBox Infospot for Vest category
-    const vestsBox = new PANOLENS.Infospot(15, `${this.imgBase}images/tp.png`, false);
+    const vestsBox = new PANOLENS.Infospot(15, tpUrl, false);
     vestsBox.position.set(19, -3, 12);
     vestsBox.addHoverText(' ', 1);
     vestsBox.element.id = "infospot-vest";
@@ -455,7 +495,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
 
     // 2️⃣ Add blazersBox Infospot for Vest category
-    const blazersBox = new PANOLENS.Infospot(12, `${this.imgBase}images/tpimages/Click-Blazers.png`, false);
+    const blazersBox = new PANOLENS.Infospot(12, blazersUrl, false);
     blazersBox.position.set(17, -3, 10);
     blazersBox.addHoverText(' ', 1);
     blazersBox.element.id = "infospot-blazer";
@@ -465,19 +505,19 @@ export class Showroom implements AfterViewInit, OnDestroy {
     this.panoramas['Hotspot04'].add(blazersBox);
 
     // 2️⃣ Add overcoatsBox Infospot for Overcoats Ladies category
-    const overcoatsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Jackets.png`, false);
+    const overcoatsBox = new PANOLENS.Infospot(10, jacketsUrl, false);
     overcoatsBox.position.set(17, -3, -12);
     overcoatsBox.addHoverText(' ', 1);
     overcoatsBox.element.id = "infospot-overcoat";
     overcoatsBox.addEventListener('click', () => {
-      this.openProductsDialog('cat_ladies', 64); // Open Overcoats Ladies subcategory
+      this.openProductsDialog('cat_over_coat'); // Open Overcoats Ladies subcategory
     });
     this.panoramas['Hotspot04'].add(overcoatsBox);
 
 
 
     // 2️⃣ Add collorsBox Infospot for Collar & Cuffs (Accessories category)
-    const collorsBox = new PANOLENS.Infospot(10, `${this.imgBase}images/tpimages/Click-Collar-and-Cuffs.png`, false);
+    const collorsBox = new PANOLENS.Infospot(10, collarCuffsUrl, false);
     collorsBox.position.set(-1, -1, -15);
     collorsBox.addHoverText(' ', 1);
     collorsBox.element.id = "infospot-collors";
@@ -487,7 +527,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     });
     this.panoramas['Hotspot02'].add(collorsBox);
     // 2️⃣ Add collorsBox Infospot for Collar & Cuffs (Accessories category)
-    const liningBox = new PANOLENS.Infospot(11, `${this.imgBase}images/tpimages/Click-Lining.png`, false);
+    const liningBox = new PANOLENS.Infospot(11, liningUrl, false);
     liningBox.position.set(-10, -2, -14);
     liningBox.addHoverText(' ', 1);
     liningBox.element.id = "infospot-lining";
@@ -498,8 +538,8 @@ export class Showroom implements AfterViewInit, OnDestroy {
     this.panoramas['Hotspot02'].add(liningBox);
 
     // 2️⃣ Add trousersBox Infospot for Vest category
-    const trousersBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Trousers.png`, false);
-    trousersBox.position.set(11, -2, 7);
+    const trousersBox = new PANOLENS.Infospot(9, trousersUrl, false);
+    trousersBox.position.set(11, -1.4, 7);
     trousersBox.addHoverText(' ', 1);
     trousersBox.element.id = "infospot-trousers";
     trousersBox.addEventListener('click', () => {
@@ -508,8 +548,8 @@ export class Showroom implements AfterViewInit, OnDestroy {
     this.panoramas['Hotspot02'].add(trousersBox);
 
     // 2️⃣ Add tiesBox Infospot for Vest category
-    const tiesBox = new PANOLENS.Infospot(4, `${this.imgBase}images/tpimages/Click-Ties.png`, false);
-    tiesBox.position.set(11, 0, 0.7);
+    const tiesBox = new PANOLENS.Infospot(4, tiesUrl, false);
+    tiesBox.position.set(11, 0.5, 0.7);
     tiesBox.addHoverText(' ', 1);
     tiesBox.element.id = "infospot-ties";
     tiesBox.addEventListener('click', () => {
@@ -518,8 +558,8 @@ export class Showroom implements AfterViewInit, OnDestroy {
     this.panoramas['Hotspot02'].add(tiesBox);
 
     // 2️⃣ Add tiesBox Infospot for Vest category
-    const suitsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Suits.png`, false);
-    suitsBox.position.set(20, 0.5, -10);
+    const suitsBox = new PANOLENS.Infospot(9, suitsUrl, false);
+    suitsBox.position.set(20, 1.1, -10);
     suitsBox.addHoverText(' ', 1);
     suitsBox.element.id = "infospot-suits";
     suitsBox.addEventListener('click', () => {
@@ -528,8 +568,8 @@ export class Showroom implements AfterViewInit, OnDestroy {
     this.panoramas['Hotspot03'].add(suitsBox);
 
     // 2️⃣ Add jacketBox Infospot for Vest category
-    const jacketBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-Jackets-03.png`, false);
-    jacketBox.position.set(10.3, -2.3, 5);
+    const jacketBox = new PANOLENS.Infospot(7, jackets03Url, false);
+    jacketBox.position.set(10.3, -1.7, 5);
     jacketBox.addHoverText(' ', 1);
     jacketBox.element.id = "infospot-jackets";
     jacketBox.addEventListener('click', () => {
@@ -538,7 +578,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     this.panoramas['Hotspot03'].add(jacketBox);
 
     // 2️⃣ Add weddingBox Infospot for Wedding & Celebration category
-    const party_celebration = new PANOLENS.Infospot(5.5, `${this.imgBase}images/tpimages/Click-Party-Celebration.png`, false);
+    const party_celebration = new PANOLENS.Infospot(5.5, partyUrl, false);
     party_celebration.position.set(0.8, 0.1, -6);
     party_celebration.addHoverText(' ', 1);
     party_celebration.element.id = "infospot-party_&_celebration";
@@ -546,9 +586,9 @@ export class Showroom implements AfterViewInit, OnDestroy {
       this.openProductsDialog('cat_party_&_celebration');
     });
     this.panoramas['Hotspot03'].add(party_celebration);
-    
+
     // 2️⃣ Add styleTipsBox Infospot for Style Tips category
-    const styleTipsBox = new PANOLENS.Infospot(6, `${this.imgBase}images/tpimages/Click-Style-Tips.png`, false);
+    const styleTipsBox = new PANOLENS.Infospot(6, styleTipsUrl, false);
     styleTipsBox.position.set(-0.8, -1, 8);
     styleTipsBox.addHoverText(' ', 1);
     styleTipsBox.element.id = "infospot-style-tips";
@@ -558,7 +598,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     this.panoramas['Hotspot03'].add(styleTipsBox);
 
     // 2️⃣ Add buttonsBox Infospot for Vest category
-    const buttonsBox = new PANOLENS.Infospot(7, `${this.imgBase}images/tpimages/Click-Buttons.png`, false);
+    const buttonsBox = new PANOLENS.Infospot(7, buttonsUrl, false);
     buttonsBox.position.set(-6, -3, 12);
     buttonsBox.addHoverText(' ', 1);
     buttonsBox.element.id = "infospot-buttons";
@@ -569,7 +609,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
 
 
     // 2️⃣ Add shirtsBox Infospot for Vest category
-    const shirtsBox = new PANOLENS.Infospot(9, `${this.imgBase}images/tpimages/Click-Shirts.png`, false);
+    const shirtsBox = new PANOLENS.Infospot(9, shirtsUrl, false);
     shirtsBox.position.set(11, -1, -6);
     shirtsBox.addHoverText(' ', 1);
     shirtsBox.element.id = "infospot-shirts";
@@ -578,7 +618,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     });
     this.panoramas['Hotspot02'].add(shirtsBox);
     // 3️⃣ Add bmbJack Infospot for another category
-    const bmbJack = new PANOLENS.Infospot(14, `${this.imgBase}images/JackTp.png`, false);
+    const bmbJack = new PANOLENS.Infospot(14, jackTpUrl, false);
     bmbJack.position.set(19, -3, -9);
     bmbJack.addHoverText(' ', 1);
     bmbJack.element.id = "infospot-jacket";
@@ -663,7 +703,8 @@ export class Showroom implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const arrow = new PANOLENS.Infospot(400, `${this.imgBase}images/navigation.png`);
+    const arrowUrl = this.navigationArrowUrl || `${this.imgBase}images/navigation.png`;
+    const arrow = new PANOLENS.Infospot(400, arrowUrl);
     arrow.position.set(x, y, z);
     arrow.addEventListener('click', () => this.goToPanorama(toHotspot));
     this.panoramas[fromHotspot].add(arrow);
@@ -680,7 +721,7 @@ export class Showroom implements AfterViewInit, OnDestroy {
     });
   }
 
-private async addNavigationArrowVideo(
+  private async addNavigationArrowVideo(
     fromHotspot: string,
     toHotspot: string,
     x: number,
@@ -694,7 +735,7 @@ private async addNavigationArrowVideo(
 
     // Create video element for animated navigation
     const video = document.createElement('video');
-    video.src = `${this.imgBase}images/navigation.mov`;
+    video.src = this.navigationVideoUrl || `${this.imgBase}images/navigation.mov`;
     video.loop = true;
     video.muted = true;
     video.autoplay = true;
@@ -705,7 +746,7 @@ private async addNavigationArrowVideo(
 
     // Create infospot with video texture
     const arrow = new PANOLENS.Infospot(400);
-    
+
     // Wait for video to load
     await new Promise<void>((resolve) => {
       const loadHandler = () => {
@@ -713,11 +754,11 @@ private async addNavigationArrowVideo(
         videoTexture.needsUpdate = true;
         arrow.material.map = videoTexture;
         arrow.material.needsUpdate = true;
-        
+
         video.play().catch(err => console.warn('Video autoplay failed:', err));
         resolve();
       };
-      
+
       if (video.readyState >= 2) {
         loadHandler();
       } else {
@@ -903,11 +944,13 @@ private async addNavigationArrowVideo(
     );
 
     const productDetail: ProductDetail = {
+      id: product.id,
       productCode: product.id_name,
       sku: product.sku,
       description: product.description,
       content: product.description,
-      images: images
+      images: images,
+      is_liked: product.is_liked,
     };
     this.productData.set(productDetail);
     this.showDialog.set(true);
@@ -956,6 +999,7 @@ private async addNavigationArrowVideo(
     );
 
     const productDetail: ProductDetail = {
+      id: product.id,
       productCode: product.id_name,
       sku: product.sku,
       description: product.description,
@@ -963,7 +1007,8 @@ private async addNavigationArrowVideo(
       images: images,
       name: product.name,
       price: product.price,
-      stockStatus: product.stock_status
+      stockStatus: product.stock_status,
+      is_liked: product.is_liked
     };
     this.productData.set(productDetail);
   }

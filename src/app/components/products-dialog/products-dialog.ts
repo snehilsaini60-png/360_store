@@ -9,7 +9,7 @@ import { IndexedDBService } from '../../services/indexdb.service';
 })
 export class ProductsDialogComponent implements AfterViewInit {
   private readonly indexedDBService = inject(IndexedDBService);
-  
+
   categoriesWithProducts = input.required<CategoryWithSubcategories[]>();
   open = input<boolean>(false);
   categoryToOpen = input<string>(''); // Add input for category id_name to open
@@ -17,12 +17,13 @@ export class ProductsDialogComponent implements AfterViewInit {
   close = output<void>();
   productClick = output<ProductFull>();
   categoryProcessed = output<void>(); // Notify parent that category has been processed
-  
+
   protected currentCategoryId = signal<number | null>(null);
   protected currentSubcategories = signal<SubcategoryWithProducts[]>([]);
   protected currentSubcategoryId = signal<number | null>(null);
   protected currentProducts = signal<ProductFull[]>([]);
   protected productsWithCachedImages = signal<ProductFull[]>([]);
+  protected imageLoadedMap = signal<Record<number, boolean>>({});
 
   private lastAutoCategoryIdName: string | null = null;
 
@@ -32,7 +33,7 @@ export class ProductsDialogComponent implements AfterViewInit {
       const cats = this.categoriesWithProducts();
       const categoryIdName = this.categoryToOpen();
       const subcategoryIdName = this.subcategoryToOpen();
-      
+
       if (!cats.length) {
         return;
       }
@@ -43,14 +44,14 @@ export class ProductsDialogComponent implements AfterViewInit {
         if (matchedCategory) {
           this.lastAutoCategoryIdName = categoryIdName;
           this.selectCategory(matchedCategory.id, /* isAuto */ true);
-          
+
           // If subcategory is specified, select it by id
           if (subcategoryIdName && matchedCategory.subcategories) {
             const matchedSubcategory = matchedCategory.subcategories.find(
               sub => sub.id === subcategoryIdName
             );
-        
-            
+
+
             if (matchedSubcategory) {
               this.selectSubcategory(matchedSubcategory.id);
               // Scroll to the selected subcategory
@@ -64,7 +65,7 @@ export class ProductsDialogComponent implements AfterViewInit {
           return;
         }
       }
-      
+
       // Otherwise, select first category if none is selected
       if (this.currentCategoryId() === null) {
         this.selectCategory(cats[0].id, /* isAuto */ true);
@@ -75,10 +76,23 @@ export class ProductsDialogComponent implements AfterViewInit {
   ngAfterViewInit(): void {
   }
 
+  protected onProductImageLoad(productId: number): void {
+    this.imageLoadedMap.update((state) => ({ ...state, [productId]: true }));
+  }
+
+  protected isProductImageLoaded(productId: number): boolean {
+    return !!this.imageLoadedMap()[productId];
+  }
+
+  protected onImageError(event: Event, productId: number): void {
+    const imageElement = event.target as HTMLImageElement;
+    imageElement.src = 'assets/images/placeholder.png';
+    this.onProductImageLoad(productId);
+  }
   public initToggleButton(): void {
     const sidebar = document.querySelector('.col-xxl-2.col-xl-2.col-lg-2.hide-sidebar');
     const content = document.querySelector('.col-xxl-10.col-xl-10.col-lg-10.content-sidebar');
-    
+
     if (sidebar && content) {
       if (sidebar.classList.contains('hide')) {
         // Show sidebar
@@ -94,11 +108,11 @@ export class ProductsDialogComponent implements AfterViewInit {
         content.classList.add('hide');
       }
     }
-    
+
     // Keep legacy support
     document.body.classList.toggle('active-class');
   }
-  
+
   protected selectCategory(categoryId: number, isAutoSelection = false): void {
     if (!isAutoSelection) {
       // User manually selected - update lastAutoCategoryIdName to current category's id_name
@@ -128,24 +142,22 @@ export class ProductsDialogComponent implements AfterViewInit {
     const subcategory = this.currentSubcategories().find(s => s.id === subcategoryId);
     if (subcategory) {
       const products = subcategory.products || [];
-      
+
       // Load cached images for all products
       const productsWithCachedImages = await Promise.all(
         products.map(async (product) => {
-          
+          const cachedThumbnail = await this.indexedDBService.getOrCacheImage(product.thumbnailUrl);
           const cachedImages = await Promise.all(
-            product.imageUrls.map(async (url) => {
-              const cached = await this.indexedDBService.getCachedImage(url);
-              const finalUrl = cached || url;
-              return finalUrl;
-            })
+            product.imageUrls.map(async (url) => this.indexedDBService.getOrCacheImage(url))
           );
-          return { ...product, imageUrls: cachedImages };
+          return { ...product, thumbnailUrl: cachedThumbnail, imageUrls: cachedImages };
         })
       );
-      
+
+      this.imageLoadedMap.set({});
       this.currentProducts.set(productsWithCachedImages);
     } else {
+      this.imageLoadedMap.set({});
       this.currentProducts.set([]);
     }
   }
@@ -172,10 +184,10 @@ export class ProductsDialogComponent implements AfterViewInit {
     const categoryElements = document.querySelectorAll('.all-menu-itme li');
     const categories = this.categoriesWithProducts();
     const categoryIndex = categories.findIndex(cat => cat.id === categoryId);
-    
+
     if (categoryIndex !== -1 && categoryElements[categoryIndex]) {
       const categoryElement = categoryElements[categoryIndex] as HTMLElement;
-      
+
       // Scroll the sidebar container to show this category
       categoryElement.scrollIntoView({
         behavior: 'smooth',
@@ -190,10 +202,10 @@ export class ProductsDialogComponent implements AfterViewInit {
     const tabElements = document.querySelectorAll('.tabs .tab-link');
     const subcategories = this.currentSubcategories();
     const subcategoryIndex = subcategories.findIndex(sub => sub.id === subcategoryId);
-    
+
     if (subcategoryIndex !== -1 && tabElements[subcategoryIndex]) {
       const tabElement = tabElements[subcategoryIndex] as HTMLElement;
-      
+
       // Scroll the tab container to show this subcategory
       tabElement.scrollIntoView({
         behavior: 'smooth',

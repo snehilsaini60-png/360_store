@@ -1,0 +1,256 @@
+<!-- <div class="shared-product2">
+  <div class="shared-product">
+    <section class="container">
+      <div class="main-part main-part2">
+        @if (loading()) {
+        <div class="shared-state">Loading product...</div>
+        }
+
+        @if (!loading() && errorMessage()) {
+        <div class="shared-state error">{{ errorMessage() }}</div>
+        }
+
+        @if (!loading() && !errorMessage() && product()) {
+        <div class="row g-2">
+          <div class="col-xxl-8 col-xl-8 col-lg-8 col-md-8 col-sm-8">
+            <div class="image-block">
+              <img class="new-image" [src]="product()!.thumbnailUrl" [alt]="product()!.name" />
+            </div>
+          </div>
+          <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-4">
+            <div class="info-section">
+              <h2>{{ product()!.name }}</h2>
+              <p><strong>Product Code:</strong> {{ product()!.id_name }}</p>
+              @if (product()!.sku) {
+              <p><strong>SKU:</strong> {{ product()!.sku }}</p>
+              }
+              <p><strong>Price:</strong> {{ product()!.price }}</p>
+              <p><strong>Status:</strong> {{ product()!.stock_status }}</p>
+              <p class="description">{{ product()!.description }}</p>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </section>
+
+  </div>
+</div> -->
+<div class="dialog-overlay">
+  <section>
+    <div class="main-part main-part2">
+      <div class="container">
+        <div class="row">
+          <div class="col-xxl-8 col-xl-8 col-lg-8 col-md-8 col-sm-8">
+            <div class="image-section">
+              <div class="main-image-box">
+                <svg
+                  (click)="previousImage()"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  class="bi bi-chevron-left left01"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"
+                  />
+                </svg>
+
+                <img [src]="currentImage" alt="Product" (click)="openZoomModal()" />
+
+                <svg
+                  (click)="nextImage()"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  class="bi bi-chevron-right right01"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"
+                  />
+                </svg>
+                @if (canShare && showSharePanel()) {
+                  <div class="share-panel">
+                    <button
+                      type="button"
+                      class="share-close-btn"
+                      (click)="closeSharePanel()"
+                      aria-label="Close share panel"
+                    >
+                      ×
+                    </button>
+                    <input type="text" [value]="shareLink" readonly aria-label="Share URL" />
+                    <button type="button" (click)="copyShareLink()">
+                      {{ shareCopied() ? 'Copied' : 'Copy' }}
+                    </button>
+                  </div>
+                }
+              </div>
+              <div class="thumbs">
+                @for (image of images; track $index) {
+                  <img
+                    [src]="image"
+                    [class.active]="currentIndex === $index"
+                    [alt]="'thumb' + ($index + 1)"
+                    (click)="selectImage($index)"
+                  />
+                }
+              </div>
+            </div>
+          </div>
+          <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-4">
+            <div class="info-section">
+              <h2>{{ name || productCode }}</h2>
+              @if (sku != null) {
+                <p><span class="bold">Product Code :</span> {{ sku }}</p>
+              }
+              @if (description != null) {
+                <p>
+                  <span class="bold">Description :</span><br />
+                  {{ description }}
+                </p>
+              }
+
+              @if (content && content !== description) {
+                <p>
+                  <span class="bold">Content :</span><br />
+                  {{ content }}
+                </p>
+              }
+            </div>
+            <div class="product-navigation">
+              @if (hasPreviousProduct()) {
+                <button
+                  (click)="goToPreviousProduct()"
+                  class="nav-btn prev-btn"
+                  aria-label="Previous product"
+                  title="Previous product"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    fill="currentColor"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"
+                    />
+                  </svg>
+                  <span>Previous</span>
+                </button>
+              }
+              @if (hasNextProduct()) {
+                <div class="next-block">
+                  <button
+                    (click)="goToNextProduct()"
+                    class="nav-btn next-btn"
+                    aria-label="Next product"
+                    title="Next product"
+                  >
+                    <span>Next</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      fill="currentColor"
+                      viewBox="0 0 16 16"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Zoom Modal -->
+@if (showZoomModal()) {
+  <div class="zoom-modal-overlay" (click)="closeZoomModal()">
+    <div class="zoom-modal-content" (click)="$event.stopPropagation()">
+      <button class="zoom-close-btn" (click)="closeZoomModal()" aria-label="Close zoom">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          fill="currentColor"
+          viewBox="0 0 16 16"
+        >
+          <path
+            d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"
+          />
+        </svg>
+      </button>
+
+      <div
+        class="zoom-image-container"
+        (wheel)="onWheel($event)"
+        (mousedown)="onMouseDown($event)"
+        (mousemove)="onMouseMove($event)"
+        (mouseup)="onMouseUp()"
+        (mouseleave)="onMouseUp()"
+      >
+        <div class="main-image-box2">
+          <svg
+            (click)="previousImage()"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="currentColor"
+            class="bi bi-chevron-left left01 left02"
+            viewBox="0 0 16 16"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"
+            />
+          </svg>
+          <svg
+            (click)="nextImage()"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="currentColor"
+            class="bi bi-chevron-right right01 right02"
+            viewBox="0 0 16 16"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"
+            />
+          </svg>
+        </div>
+        <img
+          [src]="currentImage"
+          [style.transform]="
+            'translate(-50%, -50%) translate(' +
+            zoomTransform().x +
+            'px, ' +
+            zoomTransform().y +
+            'px) scale(' +
+            zoomLevel() +
+            ')'
+          "
+          [style.cursor]="zoomLevel() > 1 ? 'move' : 'default'"
+          alt="Zoomed product"
+          draggable="false"
+        />
+      </div>
+    </div>
+  </div>
+}

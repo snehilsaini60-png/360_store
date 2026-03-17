@@ -4,7 +4,7 @@ import { HttpService } from './http.service';
 import { AppSetting } from '../config/app-setting';
 import { ProductCategoriesResponse } from '../models/product-category.model';
 import { ProductSubcategoriesResponse } from '../models/product-subcategory.model';
-import { CategoriesWithProductsResponse } from '../models/product-full.model';
+import { CategoriesWithProductsResponse, ProductResponse } from '../models/product-full.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -20,5 +20,13 @@ export class ProductService {
 
   getCategoriesWithProducts(): Observable<CategoriesWithProductsResponse> {
     return this.http.get<CategoriesWithProductsResponse>(AppSetting.productCategoriesWithProductsUrl);
+  }
+
+  getProduct(product: string): Observable<ProductResponse> {
+    return this.http.get<ProductResponse>(AppSetting.productUrl(product));
+  }
+
+  likeProduct(productId: string): Observable<any> {
+    return this.http.post<any>(AppSetting.likeProductUrl, { product_id: productId });
   }
 }

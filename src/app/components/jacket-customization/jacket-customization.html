@@ -1,0 +1,223 @@
+<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow mob-show">
+  <button class="navbar-toggler position-absolute d-md-none" type="button" (click)="toggleSidebar()"
+    [class.collapsed]="!sidebarOpen()" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+</header>
+
+<div class="container-fluid bg-image">
+  <div class="row">
+    <!-- Left Sidebar -->
+    <nav id="sidebarMenu" class="left-sidebar col-md-4 col-lg-2 d-md-block sidebar sidebar-bg p-0"
+      [class.show]="sidebarOpen()" [class.collapse]="!sidebarOpen()">
+      <div class="top-hadding">
+        <h2>
+          <img src="./images/mesin.png" alt="My Image" />
+          {{ garmentData()?.garment_type?.name || 'TAILOR MADE' }} CUSTOMIZATION
+        </h2>
+        <span class="img-sidebar"><img src="./images/m1.png" alt="My Image" /></span>
+        <div class="clearfix"></div>
+      </div>
+
+      <div class="position-sticky pt-3">
+        <div class="top-left-title">
+          <span>Tailor Made Jackets</span>
+        </div>
+      </div>
+
+      <div class="position-sticky pt-3">
+        <ul class="nav flex-column sidebar-menu">
+
+          <!-- Fabric Menu -->
+          <li class="nav-item dropdown">
+            <a class="nav-link link-1 active dropdown-toggle" [class.active]="activeTab() === 'fabric'"
+              (click)="toggleFabricMenu()">
+              <span class="img-dropdown1"><img src="images/menu-1.png" alt="My Image" /></span>
+              Fabric
+            </a>
+            <div class="collapse" [class.show]="fabricMenuOpen()" id="menu1">
+              <ul class="nav flex-column ps-3">
+                <li class="nav-item">
+                  <a class="nav-link" (click)="openCategory('solid')" [class.active]="isCategoryMatch('solid')">
+                    <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
+                    <span class="img-dropdown3">Solid Colors</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" (click)="openCategory('pattern')" [class.active]="isCategoryMatch('pattern')">
+                    <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
+                    <span class="img-dropdown3">Patterns</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+          <!-- Style Menu -->
+          <li class="nav-item dropdown">
+            <a class="nav-link link-1" [class.active]="activeTab() === 'style'" (click)="toggleStyleMenu()">
+              <span class="img-dropdown1"><img src="images/menu-2.png" alt="My Image" /></span>
+              Style
+            </a>
+            <div class="collapse" [class.show]="styleMenuOpen()" id="menu2">
+              <ul class="nav flex-column ps-3">
+                @for (styleGroup of styles() | keyvalue; track styleGroup.key) {
+                <li class="nav-item">
+                  <a class="nav-link" (click)="openCategory(styleGroup.key)"
+                    [class.active]="isCategoryMatch(styleGroup.key)">
+                    <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
+                    <span class="img-dropdown3">{{ styleGroup.key }}</span>
+                  </a>
+                </li>
+                }
+              </ul>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+
+      <!-- Dev-only: Mesh visibility checkboxes -->
+      @if (isDev) {
+      <div class="mesh-toggle-section">
+        <button class="btn-toggle-mesh" (click)="toggleMeshList()">
+          <span>{{ meshListVisible() ? '▼' : '▶' }}</span>
+          {{ meshListVisible() ? 'Hide Meshes' : 'Show Meshes' }}
+        </button>
+      </div>
+      @if (meshListVisible()) {
+      <div class="mesh-list">
+        <h4>Meshes (Debug)</h4>
+        @if (meshesInfo.length > 0) {
+        <div class="mesh-items">
+          @for (m of meshesInfo; track m.name) {
+          <div class="mesh-item">
+            <div class="mesh-color-swatch" [style.background-color]="m.color || '#ffffff'"
+              [title]="'Color: ' + (m.color || '#ffffff')"></div>
+            <div class="mesh-name">{{ m.name }}</div>
+            <div class="mesh-info-debug">
+              <small>{{ m.color || 'white' }}</small>
+            </div>
+            <div class="mesh-status">
+              <label class="toggle-switch">
+                <input type="checkbox" [checked]="m.visible"
+                  (change)="setMeshVisibility(m.name, $any($event.target).checked)" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          }
+        </div>
+        }
+        @if (meshesInfo.length === 0) {
+        <div class="no-meshes">No meshes detected</div>
+        }
+      </div>
+      }
+      }
+    </nav>
+
+    <!-- Center - Products + 3D Canvas -->
+    <div class="col-md-8 ms-sm-auto col-xxl-10 col-xl-9 col-lg-9 main-content-col">
+      <div class="main-content-wrapper">
+        <div class="product-block">
+          <div class="row scroll-right">
+
+            <!-- Solid Colors -->
+            @if (solidFabrics().length > 0) {
+            <div class="category-group" [class.hidden]="activeCategory() !== null && isCategoryMatch('solid', false)">
+              @for (fabric of solidFabrics(); track fabric.id) {
+              <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
+                <div class="product-md" [class.selected]="selectedFabric()?.id === fabric.id"
+                  (click)="selectFabric(fabric)">
+                  @if (fabric.thumbnail) {
+                  <img [src]="fabric.thumbnail" [alt]="fabric.name" loading="lazy" />
+                  } @else if (fabric.color_code) {
+                  <div class="fabric-color" [style.background-color]="fabric.color_code"></div>
+                  }
+                  @if (selectedFabric()?.id === fabric.id) {
+                  <div class="arrow-prodect-select">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                      <path
+                        d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
+                    </svg>
+                  </div>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+            }
+
+            <!-- Pattern Fabrics -->
+            @if (patternFabrics().length > 0) {
+            <div class="category-group" [class.hidden]="activeCategory() !== null && isCategoryMatch('pattern', false)">
+              @for (fabric of patternFabrics(); track fabric.id) {
+              <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
+                <div class="product-md" [class.selected]="selectedFabric()?.id === fabric.id"
+                  (click)="selectFabric(fabric)">
+                  @if (fabric.thumbnail) {
+                  <img [src]="fabric.thumbnail" [alt]="fabric.name" loading="lazy" />
+                  }
+                  @if (selectedFabric()?.id === fabric.id) {
+                  <div class="arrow-prodect-select">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                      <path
+                        d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
+                    </svg>
+                  </div>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+            }
+
+            <!-- Style Options -->
+            @for (styleGroup of styles() | keyvalue; track styleGroup.key) {
+            @if (styleGroup.value && styleGroup.value.length > 0) {
+            <div class="category-group" [class.hidden]="isCategoryMatch(styleGroup.key, false)">
+              @for (style of styleGroup.value; track style.id) {
+              <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
+                <div class="product-md" [class.selected]="selectedStyles()[styleGroup.key]?.id === style.id"
+                  (click)="applyStyle(styleGroup.key, style)">
+                  @if (style.thumbnail) {
+                  <img [src]="style.thumbnail" [alt]="style.name" loading="lazy" />
+                  }
+                  @if (selectedStyles()[styleGroup.key]?.id === style.id) {
+                  <div class="arrow-prodect-select">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                      <path
+                        d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
+                    </svg>
+                  </div>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+            }
+            }
+
+          </div>
+        </div>
+
+        <!-- 3D Model Viewer -->
+        <div class="shirt-block">
+          <div id="model-container" class="model-viewer">
+            @if (isLoading()) {
+            <div class="loading-overlay">
+              <div class="spinner"></div>
+              <p>Loading 3D Model...</p>
+            </div>
+            }
+            @if (isFabricLoading()) {
+            <div class="loader"></div>
+            }
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
