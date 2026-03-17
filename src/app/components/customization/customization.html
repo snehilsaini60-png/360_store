@@ -1,18 +1,6 @@
 <header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow mob-show">
-<<<<<<< HEAD
   <button class="navbar-toggler position-absolute d-md-none" type="button" (click)="toggleSidebar()"
     [class.collapsed]="!sidebarOpen()" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
-=======
-  <button
-    class="navbar-toggler position-absolute d-md-none"
-    type="button"
-    (click)="toggleSidebar()"
-    [class.collapsed]="!sidebarOpen()"
-    aria-controls="sidebarMenu"
-    aria-expanded="false"
-    aria-label="Toggle navigation"
-  >
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     <span class="navbar-toggler-icon"></span>
   </button>
 </header>
@@ -20,17 +8,8 @@
 <div class="container-fluid bg-image">
   <div class="row">
     <!-- Left Sidebar -->
-<<<<<<< HEAD
     <nav id="sidebarMenu" class="left-sidebar col-md-4 col-lg-2 d-md-block sidebar sidebar-bg p-0"
       [class.show]="sidebarOpen()" [class.collapse]="!sidebarOpen()">
-=======
-    <nav
-      id="sidebarMenu"
-      class="left-sidebar col-md-4 col-lg-2 d-md-block sidebar sidebar-bg p-0"
-      [class.show]="sidebarOpen()"
-      [class.collapse]="!sidebarOpen()"
-    >
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
       <!-- <div class="sidebar-header">
     </div> -->
       <div class="top-hadding">
@@ -51,45 +30,21 @@
       <div class="position-sticky pt-3">
         <ul class="nav flex-column sidebar-menu">
           <li class="nav-item dropdown">
-<<<<<<< HEAD
             <a class="nav-link link-1 active dropdown-toggle" [class.active]="activeTab() === 'fabric'"
               (click)="toggleFabricMenu()">
-=======
-            <a
-              class="nav-link link-1 active dropdown-toggle"
-              [class.active]="activeTab() === 'fabric'"
-              (click)="toggleFabricMenu()"
-            >
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
               <span class="img-dropdown1"><img src="images/menu-1.png" alt="My Image" /></span>
               Fabric
             </a>
             <div class="collapse" [class.show]="fabricMenuOpen()" id="menu1">
               <ul class="nav flex-column ps-3">
                 <li class="nav-item">
-<<<<<<< HEAD
                   <a class="nav-link" (click)="openCategory('solid')" [class.active]="isCategoryMatch('solid')">
-=======
-                  <a
-                    class="nav-link"
-                    (click)="openCategory('solid')"
-                    [class.active]="isCategoryMatch('solid')"
-                  >
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
                     <span class="img-dropdown3">Solid Colors</span>
                   </a>
                 </li>
                 <li class="nav-item">
-<<<<<<< HEAD
                   <a class="nav-link" (click)="openCategory('pattern')" [class.active]="isCategoryMatch('pattern')">
-=======
-                  <a
-                    class="nav-link"
-                    (click)="openCategory('pattern')"
-                    [class.active]="isCategoryMatch('pattern')"
-                  >
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                     <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
                     <span class="img-dropdown3">Patterns</span>
                   </a>
@@ -98,18 +53,13 @@
             </div>
           </li>
           <li class="nav-item dropdown">
-            <a
-              class="nav-link link-1"
-              [class.active]="activeTab() === 'style'"
-              (click)="toggleStyleMenu()"
-            >
+            <a class="nav-link link-1" [class.active]="activeTab() === 'style'" (click)="toggleStyleMenu()">
               <span class="img-dropdown1"><img src="images/menu-2.png" alt="My Image" /></span>
               Style
             </a>
             <div class="collapse" [class.show]="styleMenuOpen()" id="menu2">
               <ul class="nav flex-column ps-3">
                 @for (styleGroup of styles() | keyvalue; track styleGroup.key) {
-<<<<<<< HEAD
                 @if (!(styleGroup.key.toLowerCase() === 'cuffs' && sleeveIsShort())) {
                 <li class="nav-item">
                   <a class="nav-link" (click)="openCategory(styleGroup.key)"
@@ -119,29 +69,12 @@
                   </a>
                 </li>
                 }
-=======
-                  @if (!(styleGroup.key.toLowerCase() === 'cuffs' && sleeveIsShort())) {
-                    <li class="nav-item">
-                      <a
-                        class="nav-link"
-                        (click)="openCategory(styleGroup.key)"
-                        [class.active]="isCategoryMatch(styleGroup.key)"
-                      >
-                        <span class="img-dropdown2"
-                          ><img src="images/sub-m.png" alt="My Image"
-                        /></span>
-                        <span class="img-dropdown3">{{ styleGroup.key }}</span>
-                      </a>
-                    </li>
-                  }
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                 }
               </ul>
             </div>
           </li>
           @if (isShirt()) {
           <li class="nav-item dropdown">
-<<<<<<< HEAD
             <a class="nav-link link-1" (click)="toggleContrastMenu()" [class.active]="activeTab() === 'contrast'">
               <span class="img-dropdown1"><img src="images/menu-3.png" alt="My Image" /></span>
               Color Contrast</a>
@@ -157,38 +90,6 @@
                 </li>
                 }
 
-=======
-            <a
-              class="nav-link link-1"
-              (click)="switchTab('contrast')"
-              [class.active]="activeTab() === 'contrast'"
-            >
-              <span class="img-dropdown1"><img src="images/menu-3.png" alt="My Image" /></span>
-              Color Contrast</a
-            >
-            <div class="collapse" [class.show]="contrastMenuOpen()" id="menu3">
-              <ul class="nav flex-column ps-3">
-                <li class="nav-item">
-                  <a
-                    class="nav-link"
-                    (click)="openCategory('solid')"
-                    [class.active]="isCategoryMatch('solid')"
-                  >
-                    <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
-                    <span class="img-dropdown3">Solid Colors</span>
-                  </a>
-                </li>
-                <li class="nav-item">
-                  <a
-                    class="nav-link"
-                    (click)="openCategory('pattern')"
-                    [class.active]="isCategoryMatch('pattern')"
-                  >
-                    <span class="img-dropdown2"><img src="images/sub-m.png" alt="My Image" /></span>
-                    <span class="img-dropdown3">Patterns</span>
-                  </a>
-                </li>
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
               </ul>
             </div>
           </li>
@@ -196,7 +97,6 @@
         </ul>
       </div>
 
-<<<<<<< HEAD
       <!-- Dev-only: Mesh visibility checkboxes -->
       @if (isDev) {
       <div class="mesh-toggle-section">
@@ -227,119 +127,14 @@
             </div>
           </div>
           }
-=======
-      <!-- Fabric Selection Section -->
-
-      <!-- Style Options Section -->
-      <!-- @if (activeTab() === 'style') {
-      <div class="style-section">
-        <h3>STYLE OPTIONS</h3>
-        @for (styleGroup of styles() | keyvalue; track styleGroup.key) { @if
-        (!(styleGroup.key.toLowerCase() === 'cuffs' && sleeveIsShort())) {
-        <div class="style-group">
-          <h4>{{ styleGroup.key }}</h4>
-          <div class="style-grid">
-            @for (style of styleGroup.value; track style.id) {
-            <div class="style-item" [class.selected]="selectedStyles()[styleGroup.key]?.id === style.id"
-              (click)="applyStyle(styleGroup.key, style)">
-              <img [src]="convertToProxyUrl(style.thumbnail)" [alt]="style.name" />
-              <span>{{ style.name }}</span>
-              @if (selectedStyles()[styleGroup.key]?.id === style.id) {
-              <span class="style-selected">Selected</span>
-              }
-            </div>
-            }
-          </div>
         </div>
-        } }
-      </div>
-      } -->
-      @if (activeTab() === 'contrast') {
-        <!-- <div class="contrast-section">
-        <h3>COLOR CONTRAST</h3> -->
-        <!--
-        @if (blendShapes.length > 0) {
-        <div class="controls-list">
-          @for (b of blendShapes; track b.meshName + b.shapeName) {
-          <div class="control-item">
-            <div class="control-label">
-              <span class="label-text">{{ b.shapeName }}</span>
-            </div>
-            <label class="toggle-switch">
-              <input type="checkbox" [checked]="b.value > 0"
-                (change)="toggleBlendShape(b.meshName, b.index, $any($event.target).checked)" />
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-          }
-        </div>
-        } -->
-
-        <!-- @if (blendShapes.length === 0) {
-        <div class="no-controls">
-          <p>⚠️ No customization options available</p>
-        </div>
-        } -->
-        <!-- </div> -->
-      }
-      <!-- @if (activeTab() === 'measurements') {
-      <div class="measurements-section">
-        <h3>MEASUREMENTS</h3>
-        <div class="no-controls">
-          <p>📏 Measurements feature coming soon</p>
-        </div>
-      </div>
-      } -->
-
-      <!-- Dev-only: Mesh visibility checkboxes -->
-      @if (isDev) {
-        <div class="mesh-toggle-section">
-          <button class="btn-toggle-mesh" (click)="toggleMeshList()">
-            <span>{{ meshListVisible() ? '▼' : '▶' }}</span>
-            {{ meshListVisible() ? 'Hide Meshes' : 'Show Meshes' }}
-          </button>
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
-        </div>
-        @if (meshListVisible()) {
-          <div class="mesh-list">
-            <h4>Meshes (Debug)</h4>
-            @if (meshesInfo.length > 0) {
-              <div class="mesh-items">
-                @for (m of meshesInfo; track m.name) {
-                  <div class="mesh-item">
-                    <div
-                      class="mesh-color-swatch"
-                      [style.background-color]="m.color || '#ffffff'"
-                      [title]="'Color: ' + (m.color || '#ffffff')"
-                    ></div>
-                    <div class="mesh-name">{{ m.name }}</div>
-                    <div class="mesh-info-debug">
-                      <small>{{ m.color || 'white' }}</small>
-                    </div>
-                    <div class="mesh-status">
-                      <label class="toggle-switch">
-                        <input
-                          type="checkbox"
-                          [checked]="m.visible"
-                          (change)="setMeshVisibility(m.name, $any($event.target).checked)"
-                        />
-                        <span class="toggle-slider"></span>
-                      </label>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-            @if (meshesInfo.length === 0) {
-              <div class="no-meshes">No meshes detected</div>
-            }
-          </div>
         }
+        @if (meshesInfo.length === 0) {
+        <div class="no-meshes">No meshes detected</div>
+        }
+      </div>
       }
-<<<<<<< HEAD
       }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     </nav>
 
     <!-- Center - Products + 3D Canvas -->
@@ -347,7 +142,6 @@
       <div class="main-content-wrapper">
         <div class="product-block">
           @if (activeTab() === 'contrast') {
-<<<<<<< HEAD
           <div class="contrast-content">
             <div class="wrapper">
               <!-- only show fabric section when a contrast-fabric category is active -->
@@ -534,240 +328,28 @@
                       <path
                         d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
                     </svg>
-=======
-            <div class="contrast-content">
-              <div class="wrapper">
-                <!-- MAIN TITLE -->
-                <div class="title"><span>➤</span>1. CHOOSE YOUR CONTRAST FABRIC</div>
-
-                <!-- Dynamic Contrast Options from API -->
-                @for (contrast of contrastOptions(); track contrast.id; let idx = $index) {
-                  <div class="option-wrapper">
-                    <div class="option-row">
-                      <label class="left">
-                        <input 
-                          type="checkbox" 
-                          [checked]="selectedContrasts()[contrast.key]?.checked"
-                          (change)="toggleContrastCheckbox(contrast.key)"
-                        />
-                        <span class="custom-check"></span>
-                        <span class="label">{{ contrast.name.toUpperCase() }}</span>
-                        @if (contrast.options && contrast.options.length > 0 && contrast.options[0].image) {
-                          <div class="option-image">
-                            <img [src]="contrast.options[0].image" [alt]="contrast.name" />
-                          </div>
-                        }
-                      </label>
-
-                      <div class="arrow-btn" (click)="toggleOption(contrast.key)"></div>
-                    </div>
-
-                    <!-- RIGHT SIDE FABRIC PANEL -->
-                    <div class="contrast-panel" [class.open]="openedOption() === contrast.key">
-                      <div class="panel-header">
-                        <div class="panel-title">{{ idx + 1 }}.1 CONTRAST FABRIC</div>
-                        <div class="close-btn" (click)="toggleOption(null)">✕</div>
-                      </div>
-
-                      <!-- Solid Colors for Contrast -->
-                      <ul class="fabric-grid">
-                        @for (fabric of solidFabrics(); track fabric.id) {
-                          <li 
-                            class="fabric-box" 
-                            [class.selected]="selectedContrasts()[contrast.key]?.fabric?.id === fabric.id"
-                            [style.background-color]="fabric.color_code || '#fff'"
-                            (click)="selectContrastFabric(contrast.key, fabric)"
-                          >
-                            @if (fabric.thumbnail) {
-                              <img [src]="fabric.thumbnail" [alt]="fabric.name" />
-                            }
-                          </li>
-                        }
-                        @for (fabric of patternFabrics(); track fabric.id) {
-                          <li 
-                            class="fabric-box" 
-                            [class.selected]="selectedContrasts()[contrast.key]?.fabric?.id === fabric.id"
-                            (click)="selectContrastFabric(contrast.key, fabric)"
-                          >
-                            @if (fabric.thumbnail) {
-                              <img [src]="fabric.thumbnail" [alt]="fabric.name" />
-                            }
-                          </li>
-                        }
-                      </ul>
-
-                      <div class="panel-footer">
-                        <button class="done-btn" (click)="toggleOption(null)">Done</button>
-                      </div>
-                    </div>
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
                   </div>
-                }
-
-                <!-- Button Options -->
-                @if (buttonOptions().length > 0) {
-                  <div class="option-wrapper">
-                    <div class="title"><span>➤</span>2. CHOOSE YOUR BUTTONS</div>
-                    <div class="button-grid">
-                      @for (button of buttonOptions(); track button.id) {
-                        <div 
-                          class="button-option"
-                          [class.selected]="selectedButton()?.id === button.id"
-                          (click)="selectButton(button)"
-                        >
-                          @if (button.image) {
-                            <img [src]="button.image" [alt]="button.name" />
-                          }
-                          <span>{{ button.name }}</span>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-
-                <!-- Thread Options -->
-                @if (threadOptions().length > 0) {
-                  <div class="option-wrapper">
-                    <div class="title"><span>➤</span>3. CHOOSE YOUR THREAD</div>
-                    <div class="thread-grid">
-                      @for (thread of threadOptions(); track thread.id) {
-                        <div 
-                          class="thread-option"
-                          [class.selected]="selectedThread()?.id === thread.id"
-                          (click)="selectThread(thread)"
-                        >
-                          @if (thread.image) {
-                            <img [src]="thread.image" [alt]="thread.name" />
-                          }
-                          <span>{{ thread.name }}</span>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
+                  }
+                </div>
               </div>
-            </div>
-          }
-          @if (activeTab() !== 'contrast') {
-            <div class="row scroll-right">
-              <!-- Solid Colors Tab -->
-              @if (solidFabrics().length > 0) {
-                <div
-                  class="category-group"
-                  [class.hidden]="activeCategory() !== null && isCategoryMatch('solid', false)"
-                >
-                  @for (fabric of solidFabrics(); track fabric.id) {
-                    <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
-                      <div
-                        class="product-md"
-                        [class.selected]="selectedFabric()?.id === fabric.id"
-                        (click)="selectFabric(fabric)"
-                      >
-                        @if (fabric.thumbnail) {
-                          <img [src]="fabric.thumbnail" [alt]="fabric.name" loading="lazy" />
-                        } @else if (fabric.color_code) {
-                          <div
-                            class="fabric-color"
-                            [style.background-color]="fabric.color_code"
-                          ></div>
-                        }
-                        @if (selectedFabric()?.id === fabric.id) {
-                          <div class="arrow-prodect-select">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
-                              <path
-                                d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"
-                              />
-                            </svg>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-
-              @if (patternFabrics().length > 0) {
-                <div
-                  class="category-group"
-                  [class.hidden]="activeCategory() !== null && isCategoryMatch('pattern', false)"
-                >
-                  @for (fabric of patternFabrics(); track fabric.id) {
-                    <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
-                      <div
-                        class="product-md"
-                        [class.selected]="selectedFabric()?.id === fabric.id"
-                        (click)="selectFabric(fabric)"
-                      >
-                        @if (fabric.thumbnail) {
-                          <img [src]="fabric.thumbnail" [alt]="fabric.name" loading="lazy" />
-                        }
-                        @if (selectedFabric()?.id === fabric.id) {
-                          <div class="arrow-prodect-select">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
-                              <path
-                                d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"
-                              />
-                            </svg>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-
-              <!-- Style Options - Show when a style category is selected -->
-              @for (styleGroup of styles() | keyvalue; track styleGroup.key) {
-                @if (styleGroup.value && styleGroup.value.length > 0) {
-                  <div
-                    class="category-group"
-                    [class.hidden]="isCategoryMatch(styleGroup.key, false)"
-                  >
-                    @for (style of styleGroup.value; track style.id) {
-                      <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-6">
-                        <div
-                          class="product-md"
-                          [class.selected]="selectedStyles()[styleGroup.key]?.id === style.id"
-                          (click)="applyStyle(styleGroup.key, style)"
-                        >
-                          @if (style.thumbnail) {
-                            <img [src]="style.thumbnail" [alt]="style.name" loading="lazy" />
-                          }
-                          @if (selectedStyles()[styleGroup.key]?.id === style.id) {
-                            <div class="arrow-prodect-select">
-                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
-                                <path
-                                  d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"
-                                />
-                              </svg>
-                            </div>
-                          }
-                        </div>
-                      </div>
-                    }
-                  </div>
-                }
               }
             </div>
-<<<<<<< HEAD
             }
             }
           </div>
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           }
         </div>
 
         <div class="shirt-block">
           <div id="model-container" class="model-viewer">
             @if (isLoading) {
-              <div class="loading-overlay">
-                <div class="spinner"></div>
-                <p>Loading 3D Model...</p>
-              </div>
+            <div class="loading-overlay">
+              <div class="spinner"></div>
+              <p>Loading 3D Model...</p>
+            </div>
             }
             @if (isFabricLoading()) {
-              <div class="loader"></div>
+            <div class="loader"></div>
             }
           </div>
         </div>

@@ -57,8 +57,8 @@ export class Customization implements AfterViewInit, OnDestroy {
   // when user selects a contrast category we only show options for that key
   protected filteredContrastOptions = computed(() => {
     const cat = this.activeCategory();
-    console.log("cat",cat);
-    
+    console.log("cat", cat);
+
     // show all when no category or when the category is contrast/buttons/thread (handled separately)
     if (!cat || cat === 'contrast' || cat === 'buttons' || cat === 'thread') {
       return this.contrastOptions();
@@ -104,10 +104,6 @@ export class Customization implements AfterViewInit, OnDestroy {
   /** Maps style category to custom angle in degrees. Takes priority over STYLE_TO_VIEW_POSITION. */
   private static readonly STYLE_TO_CUSTOM_ANGLE: Record<string, number> = {
     pocket: 65, // Only rotates for pants, not shirts
-<<<<<<< HEAD
-=======
-    sleeve: 145, // Only rotates for jackets
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
   };
 
   private cameraTransition?: {
@@ -152,19 +148,16 @@ export class Customization implements AfterViewInit, OnDestroy {
     this.activeCategory.set(category);
   }
 
-<<<<<<< HEAD
   /**
    * Choose a starting contrast category when the contrast tab is opened or data loads.
    */
-  protected setDefaultContrastCategory(cat:string = 'button'): void {
+  protected setDefaultContrastCategory(cat: string = 'button'): void {
     const first = cat;
     if (first) {
       this.activeCategory.set(first);
     }
   }
 
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
   protected isCategoryMatch(category: string, shouldMatch = true): boolean {
     const isMatch = this.activeCategory() === category;
     return shouldMatch ? isMatch : !isMatch;
@@ -196,10 +189,7 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.activeTab.set('style');
       this.styleMenuOpen.set(true);
       this.fabricMenuOpen.set(false);
-<<<<<<< HEAD
       this.contrastMenuOpen.set(false);
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
 
       // Check if this category has a custom angle
       const customAngle = this.getCustomAngleForStyle(category);
@@ -242,7 +232,7 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.fabricMenuOpen.set(false);
       this.styleMenuOpen.set(false);
       this.activeTab.set('contrast');
-      
+
       const category = this.activeCategory();
       this.setDefaultContrastCategory(category ? this.getViewPositionForStyle(category) : 'front');
     }
@@ -304,7 +294,7 @@ export class Customization implements AfterViewInit, OnDestroy {
           this.patternFabrics.set(data.fabrics.patterns || []);
           this.styles.set(data.styles || {});
           this.initializeDefaultStyles(data.styles || {});
-          
+
           // Initialize contrast data
           if (data.color_contrast) {
             this.color_contrast.set(data.color_contrast || {});
@@ -316,14 +306,13 @@ export class Customization implements AfterViewInit, OnDestroy {
             this.setDefaultContrastCategory();
           }
 
-<<<<<<< HEAD
           // Auto-select the first available fabric (solid preferred, else pattern)
           const defaultFabric =
             (data.fabrics.solids && data.fabrics.solids.length > 0
               ? data.fabrics.solids[0]
               : data.fabrics.patterns && data.fabrics.patterns.length > 0
-              ? data.fabrics.patterns[0]
-              : null) as Fabric | null;
+                ? data.fabrics.patterns[0]
+                : null) as Fabric | null;
 
           if (defaultFabric) {
             this.selectedFabric.set(defaultFabric);
@@ -335,21 +324,6 @@ export class Customization implements AfterViewInit, OnDestroy {
             this.setDefaultCategory('solid');
           }
 
-=======
-          // Initialize contrast data
-          if (data.color_contrast) {
-            this.contrastOptions.set(data.color_contrast.contrast || []);
-            this.buttonOptions.set(data.color_contrast.buttons || []);
-            this.threadOptions.set(data.color_contrast.thread || []);
-            this.initializeContrastState();
-          }
-
-          // Do not auto-select a fabric on initial load — start with no selection
-          this.selectedFabric.set(null);
-
-          // Default the sidebar to show Solid Colors on first load
-          this.setDefaultCategory('solid');
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           this.activeTab.set('fabric');
 
           // Use the original mesh URL directly
@@ -445,7 +419,7 @@ export class Customization implements AfterViewInit, OnDestroy {
     container.appendChild(this.renderer.domElement);
     // Remove outline from canvas
     this.renderer.domElement.style.outline = 'none';
- 
+
     // Controls
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -1108,15 +1082,10 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.applyStyleFlags(style.style_flags, styleKey);
     }
 
-<<<<<<< HEAD
     // Preserve visual elements from OTHER categories while avoiding re-showing meshes
     // belonging to the previous option in this category.  Pass the old meshes so only
     // they are blocked, not the entire category.
     this.applyAccumulatedStyleFlags(styleKey, previousCategoryMeshes);
-=======
-    // Preserve all previously selected styles' flags by reapplying accumulated TRUE flags
-    this.applyAccumulatedStyleFlags();
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
 
     // Keep only current option meshes active for this style category.
     // If a stale mesh is still referenced by another category, keep it visible.
@@ -1171,7 +1140,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       return;
     }
 
-<<<<<<< HEAD
     // const loader = new GLTFLoader();
     // loader.load(
     //   meshUrl,
@@ -1192,41 +1160,10 @@ export class Customization implements AfterViewInit, OnDestroy {
     //     }
 
     //     this.removeStyleMeshesByCategory(styleKey, slotKey);
-=======
-    const loader = new GLTFLoader();
-    loader.load(
-      meshUrl,
-      (gltf) => {
-        const latestSelected = this.selectedStyles()[styleKey];
-        if (!latestSelected || latestSelected.id !== style.id) {
-          gltf.scene.traverse((child: any) => {
-            if (child.geometry) child.geometry.dispose();
-            if (child.material) {
-              if (Array.isArray(child.material)) {
-                child.material.forEach((mat: any) => mat.dispose());
-              } else {
-                child.material.dispose();
-              }
-            }
-          });
-          return;
-        }
-
-        this.removeStyleMeshesByCategory(styleKey, slotKey);
-
-        // Remove previous mesh from this slot if exists
-        this.removeStyleMeshBySlot(slotKey);
-
-        // Add new style mesh
-        const styleMesh = gltf.scene;
-        this.styleMeshes[slotKey] = styleMesh;
-        this.styleMeshCategoryBySlot[slotKey] = normalizedCategory;
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
 
     //     // Remove previous mesh from this slot if exists
     //     this.removeStyleMeshBySlot(slotKey);
 
-<<<<<<< HEAD
     //     // Add new style mesh
     //     const styleMesh = gltf.scene;
     //     this.styleMeshes[slotKey] = styleMesh;
@@ -1248,18 +1185,6 @@ export class Customization implements AfterViewInit, OnDestroy {
     //     console.error(`Failed to load mesh for style "${style.name}" from URL: ${meshUrl}`, error);
     //   },
     // );
-=======
-        this.model.add(styleMesh);
-        this.enforceCuffButtonVisibility(styleKey, style);
-        this.enforceSleeveVariantVisibility(styleKey, style);
-        this.enforceCollarVariantVisibility(styleKey, style);
-      },
-      undefined,
-      (error) => {
-        console.error(`Failed to load mesh for style "${style.name}" from URL: ${meshUrl}`, error);
-      },
-    );
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
   }
 
   // Helper method to apply fabric to a specific mesh (only mt keys allowed by fabric.allowed_flags)
@@ -1420,11 +1345,7 @@ export class Customization implements AfterViewInit, OnDestroy {
   /**
    * Returns custom angle (in degrees) for a style category if defined in STYLE_TO_CUSTOM_ANGLE mapping.
    * Checks exact match and partial match. Returns null if not found.
-<<<<<<< HEAD
    * Special case: pocket only rotates for pants.
-=======
-   * Special case: pocket only rotates for pants; sleeve only rotates for jackets.
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
    */
   private getCustomAngleForStyle(category: string): number | null {
     if (!category) return null;
@@ -1437,16 +1358,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       return null;
     }
 
-<<<<<<< HEAD
-=======
-    // Special case: sleeve should only rotate for jackets
-    const isSleeveCategory = normalized.includes('sleeve');
-    const isJacket = this.customizationType().toLowerCase().includes('jacket');
-    if (isSleeveCategory && !isJacket) {
-      return null;
-    }
-
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     // Direct match
     if (Customization.STYLE_TO_CUSTOM_ANGLE[normalized] !== undefined) {
       return Customization.STYLE_TO_CUSTOM_ANGLE[normalized];
@@ -1525,11 +1436,7 @@ export class Customization implements AfterViewInit, OnDestroy {
 
     // debug wrapper: group logs so it's easy to expand/collapse
     if (this.isDev) {
-<<<<<<< HEAD
       // console.groupCollapsed('applyStyleFlags', styleCategory, styleFlags);
-=======
-      console.groupCollapsed('applyStyleFlags', styleCategory, styleFlags);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
       if (previousCategoryMeshes.length) {
         console.log(
           'previous meshes for style category',
@@ -1547,11 +1454,7 @@ export class Customization implements AfterViewInit, OnDestroy {
           beforeVisible.push(child.name);
         }
       });
-<<<<<<< HEAD
       // console.log('before applyStyleFlags visible meshes', beforeVisible);
-=======
-      console.log('before applyStyleFlags visible meshes', beforeVisible);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     }
 
     // Collect all mesh names from the model
@@ -1587,52 +1490,34 @@ export class Customization implements AfterViewInit, OnDestroy {
       });
     });
     if (this.isDev) {
-<<<<<<< HEAD
       // console.log('meshesToShow from TRUE flags', meshesToShow);
-=======
-      console.log('meshesToShow from TRUE flags', meshesToShow);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     }
 
     // Match FALSE flags with mesh names to hide
     const meshesToHide: string[] = [];
     falseFlagKeys.forEach((flagKey) => {
       const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
-<<<<<<< HEAD
       const matchingMeshes: string[] = [];
       allModelMeshes.forEach((meshName) => {
         const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
-=======
-
-      allModelMeshes.forEach((meshName) => {
-        const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
-
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
         if (
           normalizedMeshName === normalizedFlag ||
           normalizedMeshName.includes(normalizedFlag) ||
           normalizedFlag.includes(normalizedMeshName)
         ) {
-<<<<<<< HEAD
           matchingMeshes.push(meshName);
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           if (!meshesToHide.includes(meshName)) {
             meshesToHide.push(meshName);
           }
         }
       });
-      
+
       if (this.isDev && matchingMeshes.length > 0) {
         // console.log(`Flag "${flagKey}" (false) matches meshes to hide:`, matchingMeshes);
       }
     });
     if (this.isDev) {
-<<<<<<< HEAD
       // console.log('meshesToHide from FALSE flags', meshesToHide);
-=======
-      console.log('meshesToHide from FALSE flags', meshesToHide);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     }
 
     // Get meshes that belong to the current style category
@@ -1655,7 +1540,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       });
     }
     if (this.isDev) {
-<<<<<<< HEAD
       // console.log('meshes in current style category', categoryMeshes);
       const outsideShow = meshesToShow.filter((m) => !categoryMeshes.includes(m));
       if (outsideShow.length) {
@@ -1664,16 +1548,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       const outsideHide = meshesToHide.filter((m) => !categoryMeshes.includes(m));
       if (outsideHide.length) {
         // console.log('meshesToHide outside category (will still apply)', outsideHide);
-=======
-      console.log('meshes in current style category', categoryMeshes);
-      const outsideShow = meshesToShow.filter((m) => !categoryMeshes.includes(m));
-      if (outsideShow.length) {
-        console.log('meshesToShow outside category (will still apply)', outsideShow);
-      }
-      const outsideHide = meshesToHide.filter((m) => !categoryMeshes.includes(m));
-      if (outsideHide.length) {
-        console.log('meshesToHide outside category (will still apply)', outsideHide);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
       }
     }
 
@@ -1691,20 +1565,12 @@ export class Customization implements AfterViewInit, OnDestroy {
         if (meshesToShow.includes(child.name)) {
           newVis = true;
           if (this.isDev && !categoryMeshes.includes(child.name)) {
-<<<<<<< HEAD
             // console.log(`flagged show outside category: ${child.name}`);
-=======
-            console.log(`flagged show outside category: ${child.name}`);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           }
         } else if (meshesToHide.includes(child.name)) {
           newVis = false;
           if (this.isDev && !categoryMeshes.includes(child.name)) {
-<<<<<<< HEAD
             // console.log(`flagged hide outside category: ${child.name}`);
-=======
-            console.log(`flagged hide outside category: ${child.name}`);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           }
         } else {
           // no explicit flag; still obey category-only rule (hide unmentioned meshes when there
@@ -1721,11 +1587,7 @@ export class Customization implements AfterViewInit, OnDestroy {
         child.visible = newVis;
         if (this.isDev) {
           if (wasVisible !== newVis) {
-<<<<<<< HEAD
             // console.log(`mesh visibility changed: ${child.name} ${wasVisible}→${newVis}`);
-=======
-            console.log(`mesh visibility changed: ${child.name} ${wasVisible}→${newVis}`);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           }
         }
       }
@@ -1770,19 +1632,11 @@ export class Customization implements AfterViewInit, OnDestroy {
           afterVisible.push(child.name);
         }
       });
-<<<<<<< HEAD
       // console.log('after applyStyleFlags visible meshes', afterVisible);
       const added = afterVisible.filter((n) => !beforeVisible.includes(n));
       const removed = beforeVisible.filter((n) => !afterVisible.includes(n));
       // console.log('visibility added (now visible)', added);
       // console.log('visibility removed (now hidden)', removed);
-=======
-      console.log('after applyStyleFlags visible meshes', afterVisible);
-      const added = afterVisible.filter((n) => !beforeVisible.includes(n));
-      const removed = beforeVisible.filter((n) => !afterVisible.includes(n));
-      console.log('visibility added (now visible)', added);
-      console.log('visibility removed (now hidden)', removed);
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
       console.groupEnd();
     }
   }
@@ -1982,32 +1836,20 @@ export class Customization implements AfterViewInit, OnDestroy {
   }
 
   /**
-<<<<<<< HEAD
    * Merges TRUE flags from OTHER categories (not the one just changed).
    * Called after each style change to preserve visual effects from multiple style categories.
    * For example: back style box-pleat flag stays visible even after selecting pocket style.
    * excludeCategory: the category that was just changed (already handled by applyStyleFlags)
    */
   private applyAccumulatedStyleFlags(excludeCategory?: string, excludeMeshes: string[] = []): void {
-=======
-   * Merges TRUE flags from all currently selected styles and shows all matching meshes.
-   * Called after each style change to preserve visual effects from multiple style categories.
-   * For example: back style box-pleat flag stays visible even after selecting bottom style round.
-   */
-  private applyAccumulatedStyleFlags(): void {
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     if (!this.model) return;
 
     const selected = this.selectedStyles();
     const mergedTrueFlags: { [key: string]: boolean } = {};
 
-<<<<<<< HEAD
     // Collect TRUE flags from all selected styles.  We will still apply shows from every
     // category, but later we will explicitly prevent the listed `excludeMeshes` from being
     // re-shown.
-=======
-    // Collect all TRUE flags from all selected styles
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     Object.keys(selected).forEach((styleKey) => {
       const style = selected[styleKey];
       if (style?.style_flags) {
@@ -2020,7 +1862,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       }
     });
 
-<<<<<<< HEAD
     if (this.isDev && excludeCategory) {
       // console.log(`applyAccumulatedStyleFlags: excluding meshes from previous option in "${excludeCategory}":`, excludeMeshes);
     }
@@ -2037,15 +1878,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       //   'applyAccumulatedStyleFlags: merged TRUE flags from OTHER categories',
       //   mergedTrueFlags,
       // );
-=======
-    if (Object.keys(mergedTrueFlags).length === 0) return;
-
-    if (this.isDev) {
-      console.log(
-        'applyAccumulatedStyleFlags: merged TRUE flags from all selected styles',
-        mergedTrueFlags,
-      );
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     }
 
     // Collect all mesh names from the model
@@ -2056,18 +1888,11 @@ export class Customization implements AfterViewInit, OnDestroy {
       }
     });
 
-<<<<<<< HEAD
-
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     // Match merged TRUE flags with mesh names
     const meshesToShow: string[] = [];
     Object.keys(mergedTrueFlags).forEach((flagKey) => {
       const normalizedFlag = flagKey.toLowerCase().replace(/_/g, '-');
-<<<<<<< HEAD
       const matchingMeshes: string[] = [];
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
       allModelMeshes.forEach((meshName) => {
         const normalizedMeshName = meshName.toLowerCase().replace(/_/g, '-');
         if (
@@ -2075,16 +1900,12 @@ export class Customization implements AfterViewInit, OnDestroy {
           normalizedMeshName.includes(normalizedFlag) ||
           normalizedFlag.includes(normalizedMeshName)
         ) {
-<<<<<<< HEAD
           matchingMeshes.push(meshName);
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           if (!meshesToShow.includes(meshName)) {
             meshesToShow.push(meshName);
           }
         }
       });
-<<<<<<< HEAD
       if (this.isDev && matchingMeshes.length > 0) {
         // console.log(`Flag "${flagKey}" matches meshes to SHOW:`, matchingMeshes);
       }
@@ -2115,19 +1936,7 @@ export class Customization implements AfterViewInit, OnDestroy {
         }
         // previously we hid meshes based on merged FALSE flags, but that could remove other
         // categories when switching.  All hides should occur in applyStyleFlags already.
-        
-=======
-    });
 
-    if (this.isDev) {
-      console.log('applyAccumulatedStyleFlags: accumulated meshesToShow', meshesToShow);
-    }
-
-    // Apply accumulated visibility: show any mesh that matches TRUE flags from any selected style
-    this.model.traverse((child: any) => {
-      if (child.isMesh && child.name && meshesToShow.includes(child.name)) {
-        child.visible = true;
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
       }
     });
 
@@ -2274,7 +2083,6 @@ export class Customization implements AfterViewInit, OnDestroy {
     };
     this.selectedContrasts.set(updated);
 
-<<<<<<< HEAD
     if (this.isDev) {
       console.log(
         `❌ Contrast checkbox toggled for "${contrastKey}":`,
@@ -2282,8 +2090,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       );
     }
 
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     // Apply or remove contrast based on checkbox state
     if (!updated[contrastKey].checked) {
       // If unchecked, remove contrast by applying main fabric to that mesh
@@ -2306,7 +2112,6 @@ export class Customization implements AfterViewInit, OnDestroy {
     };
     this.selectedContrasts.set(updated);
 
-<<<<<<< HEAD
     if (this.isDev) {
       const fabricType = fabric.pattern_image ? 'PATTERN' : 'SOLID COLOR';
       const fabricName = fabric.name || fabric.color_code || 'Unknown';
@@ -2319,8 +2124,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       );
     }
 
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     // Apply contrast if checkbox is checked
     if (updated[contrastKey].checked) {
       this.applyContrastToMesh(contrastKey, fabric);
@@ -2333,7 +2136,6 @@ export class Customization implements AfterViewInit, OnDestroy {
 
     const textureLoader = new THREE.TextureLoader();
     const meshKey = contrastKey;
-<<<<<<< HEAD
     let appliedCount = 0;
 
     if (this.isDev) {
@@ -2343,8 +2145,6 @@ export class Customization implements AfterViewInit, OnDestroy {
       console.log(`Fabric Name: ${fabric.name}`);
       console.log(`Looking for meshes containing: "${meshKey}"`);
     }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
 
     this.model.traverse((child: any) => {
       if (child.isMesh && child.material) {
@@ -2352,14 +2152,11 @@ export class Customization implements AfterViewInit, OnDestroy {
         const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
 
         if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
-<<<<<<< HEAD
           appliedCount++;
           if (this.isDev) {
             console.log(`✓ Found matching mesh: ${child.name}`);
           }
 
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           if (fabric.pattern_image) {
             textureLoader.load(fabric.pattern_image, (texture) => {
               texture.wrapS = THREE.RepeatWrapping;
@@ -2375,7 +2172,6 @@ export class Customization implements AfterViewInit, OnDestroy {
               child.material.transparent = true;
               child.material.opacity = 1.0;
               child.material.needsUpdate = true;
-<<<<<<< HEAD
 
               if (this.isDev) {
                 console.log(
@@ -2384,8 +2180,6 @@ export class Customization implements AfterViewInit, OnDestroy {
                   `  → Pattern URL: ${fabric.pattern_image}`
                 );
               }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
             });
           } else if (fabric.color_code) {
             const materials: THREE.Material[] = (
@@ -2400,27 +2194,21 @@ export class Customization implements AfterViewInit, OnDestroy {
                 materialAny.map = null;
               }
               this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'contrast');
-<<<<<<< HEAD
 
               if (this.isDev) {
                 console.log(`  → Applied COLOR: ${fabric.name} (${fabric.color_code}) to ${child.name}`);
               }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
             });
           }
         }
       }
     });
 
-<<<<<<< HEAD
     if (this.isDev) {
       console.log(`\n📊 Total meshes updated: ${appliedCount}`);
       console.groupEnd();
     }
 
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     // Also apply to style meshes
     Object.values(this.styleMeshes).forEach((styleMesh) => {
       this.applyContrastToStyleMesh(styleMesh, contrastKey, fabric);
@@ -2431,10 +2219,7 @@ export class Customization implements AfterViewInit, OnDestroy {
   private applyContrastToStyleMesh(mesh: THREE.Group, contrastKey: string, fabric: Fabric): void {
     const textureLoader = new THREE.TextureLoader();
     const meshKey = contrastKey;
-<<<<<<< HEAD
     let styleAppliedCount = 0;
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
 
     mesh.traverse((child: any) => {
       if (child.isMesh && child.material) {
@@ -2442,14 +2227,11 @@ export class Customization implements AfterViewInit, OnDestroy {
         const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
 
         if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
-<<<<<<< HEAD
           styleAppliedCount++;
           if (this.isDev) {
             console.log(`✓ Found matching STYLE mesh: ${child.name}`);
           }
 
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
           if (fabric.pattern_image) {
             textureLoader.load(fabric.pattern_image, (texture) => {
               texture.wrapS = THREE.RepeatWrapping;
@@ -2465,13 +2247,10 @@ export class Customization implements AfterViewInit, OnDestroy {
               child.material.transparent = true;
               child.material.opacity = 1.0;
               child.material.needsUpdate = true;
-<<<<<<< HEAD
 
               if (this.isDev) {
                 console.log(`  → Applied PATTERN to style mesh: ${child.name}`);
               }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
             });
           } else if (fabric.color_code) {
             const materials: THREE.Material[] = (
@@ -2486,25 +2265,19 @@ export class Customization implements AfterViewInit, OnDestroy {
                 materialAny.map = null;
               }
               this.applySolidFabricColor(materialAny, fabric.color_code as string, child.name || 'contrast');
-<<<<<<< HEAD
 
               if (this.isDev) {
                 console.log(`  → Applied COLOR to style mesh: ${child.name}`);
               }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
             });
           }
         }
       }
     });
-<<<<<<< HEAD
 
     if (this.isDev && styleAppliedCount > 0) {
       console.log(`📊 Style meshes updated: ${styleAppliedCount}`);
     }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
   }
 
   // Remove contrast from mesh (reapply main fabric)
@@ -2512,7 +2285,6 @@ export class Customization implements AfterViewInit, OnDestroy {
     const mainFabric = this.selectedFabric();
     if (!mainFabric) return;
 
-<<<<<<< HEAD
     if (this.isDev) {
       console.groupCollapsed(`🗑️ Removing contrast from "${contrastKey}" mesh`);
       console.log(`Reapplying main fabric: ${mainFabric.name}`);
@@ -2522,25 +2294,17 @@ export class Customization implements AfterViewInit, OnDestroy {
 
     if (this.model) {
       let removedCount = 0;
-=======
-    const meshKey = contrastKey;
-
-    if (this.model) {
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
       this.model.traverse((child: any) => {
         if (child.isMesh && child.material) {
           const meshName = (child.name || '').toLowerCase().replace(/_/g, '-');
           const normalizedKey = meshKey.toLowerCase().replace(/_/g, '-');
 
           if (meshName.includes(normalizedKey) || normalizedKey.includes(meshName)) {
-<<<<<<< HEAD
             removedCount++;
             if (this.isDev) {
               console.log(`✓ Resetting mesh: ${child.name}`);
             }
 
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
             // Reapply main fabric
             if (mainFabric.pattern_image) {
               const textureLoader = new THREE.TextureLoader();
@@ -2558,13 +2322,10 @@ export class Customization implements AfterViewInit, OnDestroy {
                 child.material.transparent = true;
                 child.material.opacity = 1.0;
                 child.material.needsUpdate = true;
-<<<<<<< HEAD
 
                 if (this.isDev) {
                   console.log(`  → Reapplied main PATTERN: ${mainFabric.name} to ${child.name}`);
                 }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
               });
             } else if (mainFabric.color_code) {
               const materials: THREE.Material[] = (
@@ -2579,27 +2340,17 @@ export class Customization implements AfterViewInit, OnDestroy {
                   materialAny.map = null;
                 }
                 this.applySolidFabricColor(materialAny, mainFabric.color_code as string, child.name || 'main');
-<<<<<<< HEAD
 
                 if (this.isDev) {
                   console.log(
                     `  → Reapplied main COLOR: ${mainFabric.name} (${mainFabric.color_code}) to ${child.name}`
                   );
                 }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
               });
             }
           }
         }
       });
-<<<<<<< HEAD
-      if (this.isDev) {
-        console.log(`\n📊 Total meshes reset: ${removedCount}`);
-        console.groupEnd();
-      }
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
     }
 
     // Also reapply to style meshes
@@ -2712,8 +2463,4 @@ export class Customization implements AfterViewInit, OnDestroy {
       this.openedOption.set(null);     // close panel
     }
   }
-<<<<<<< HEAD
-
-=======
->>>>>>> 4f7993b379db6e6afe416bb07e4bf9f992961669
 }
