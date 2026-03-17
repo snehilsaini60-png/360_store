@@ -1996,6 +1996,19 @@ canvas {
   width: 45px;
   height: auto;
 }
+.back-part {
+  background-color: #fff;
+  width: 45px;
+  height: 34px;
+  border-radius: 22px 0px 0px 22px;
+  margin-right: 5px;
+}
+.product-block-img {
+  width: 45px;
+  height: 34px;
+  border-radius: 22px 0px 0px 22px;
+  margin-right: 5px;
+}
 
 @media (max-width: 1600px) {
   .sidebar {
@@ -2200,12 +2213,11 @@ canvas {
 ================================= */
 
 @media (max-width: 991px) {
-
   .contrast-panel {
     top: 0;
     right: 0;
     left: auto;
-           /* full screen */
+    /* full screen */
 
     margin-left: 0;
     border-radius: 0;
@@ -2218,11 +2230,9 @@ canvas {
   .contrast-panel.open {
     transform: translateX(0);
   }
-
 }
 
 @media (max-width: 768px) {
-
   .fabric-grid {
     gap: 11px;
   }
@@ -2231,10 +2241,8 @@ canvas {
     width: 22%;
     height: 70px;
   }
-
 }
 @media (max-width: 480px) {
-
   .fabric-box {
     width: 30%;
     height: 65px;
@@ -2243,7 +2251,6 @@ canvas {
   .panel-title {
     font-size: 14px;
   }
-
 }
 /* HTML: <div class="loader"></div> */
 .loader {
@@ -2278,7 +2285,6 @@ canvas {
     transform: rotate(0.5turn);
   }
 }
-
 
 .fabric-color {
   height: 128px;
